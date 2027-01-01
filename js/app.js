@@ -1,0 +1,749 @@
+/* =========================================================
+   결 편집숍 (GYEOL · Living & Craft Edit) — app.js
+   데이터: data/products.js (window.CATALOG_DATA) 또는 data/products.json
+   제휴 링크가 links.coupang / links.gmarket 에 있으면 활성 <a rel="sponsored ...">로,
+   비어 있으면 "링크 발급 대기" 비활성 버튼으로 렌더링한다.
+   ========================================================= */
+(function () {
+  'use strict';
+
+  document.documentElement.classList.add('js');
+
+  var PRICE_NOTICE = '가격과 재고, 배송 조건은 각 판매처의 실시간 결제 화면을 기준으로 확인해 주세요.';
+  var PARTNER_REL = 'sponsored nofollow noopener noreferrer';
+
+  /* ---------- 미니멀 카테고리 라인 아이콘 (자체 제작 인라인 SVG) ---------- */
+  var ICONS = {
+    gaiwan:
+      '<ellipse cx="60" cy="88" rx="34" ry="7"/>' +
+      '<path d="M36 56c0 16 11 27 24 27s24-11 24-27"/>' +
+      '<path d="M32 56h56"/>' +
+      '<path d="M40 56c2-11 10-17 20-17s18 6 20 17"/>' +
+      '<circle cx="60" cy="33" r="4"/>',
+    pitcher:
+      '<path d="M28 50h34l4 22a8 8 0 0 1-8 9H34a8 8 0 0 1-8-9z"/>' +
+      '<path d="M28 53l-7-6"/>' +
+      '<path d="M66 58c10 0 11 15 0 19"/>' +
+      '<circle cx="42" cy="58" r="1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="47" cy="61" r="1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="48" cy="55" r="1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="42" cy="64" r="1" fill="currentColor" stroke="none"/>' +
+      '<path d="M82 72h22c0 8-4 14-11 14s-11-6-11-14z"/>' +
+      '<path d="M78 92c4 2 8 3 15 3s11-1 15-3"/>',
+    vase:
+      '<path d="M48 42c-2 9-11 15-11 29 0 14 9 23 23 23s23-9 23-23c0-14-9-20-11-29"/>' +
+      '<path d="M48 42h24"/>' +
+      '<path d="M60 42c0-11 3-18 9-25"/>' +
+      '<path d="M64 30c6-2 10 0 12 4-5 1-9 0-12-4z"/>' +
+      '<path d="M60 22c-5-1-8 1-10 5 4 1 8 0 10-5z"/>',
+    tray:
+      '<path d="M24 72c0-13 12-20 27-20 17 0 32 4 36 15 4 11-7 21-30 21-24 0-33-6-33-16z"/>' +
+      '<path d="M34 72c0-8 8-12 18-12 11 0 21 2 24 9 2 7-5 13-21 13-15 0-21-4-21-10z" opacity=".45"/>' +
+      '<circle cx="86" cy="42" r="10"/>' +
+      '<circle cx="86" cy="42" r="5.5"/>',
+    holder:
+      '<ellipse cx="60" cy="78" rx="30" ry="7"/>' +
+      '<path d="M30 78c0 9 13 15 30 15s30-6 30-15"/>' +
+      '<path d="M56 74L76 32"/>' +
+      '<circle cx="77" cy="30" r="2.4" fill="currentColor" stroke="none"/>' +
+      '<path d="M82 24c4-3-2-7 2-11"/>' +
+      '<path d="M89 20c3-2-1-5 2-8"/>' +
+      '<circle cx="52" cy="80" r="1.4" fill="currentColor" stroke="none"/>' +
+      '<circle cx="64" cy="82" r="1.1" fill="currentColor" stroke="none"/>',
+    sticks:
+      '<ellipse cx="60" cy="86" rx="26" ry="6"/>' +
+      '<path d="M51 85l1-19h16l1 19"/>' +
+      '<path d="M56 66L44 30"/>' +
+      '<path d="M60 66V24"/>' +
+      '<path d="M64 66l12-36"/>' +
+      '<circle cx="44" cy="30" r="2" fill="currentColor" stroke="none"/>' +
+      '<circle cx="60" cy="24" r="2" fill="currentColor" stroke="none"/>' +
+      '<circle cx="76" cy="30" r="2" fill="currentColor" stroke="none"/>',
+    bowl:
+      '<path d="M30 68h60"/>' +
+      '<path d="M32 68c0 13 12 22 28 22s28-9 28-22"/>' +
+      '<path d="M54 92h12"/>' +
+      '<path d="M36 46h48"/>' +
+      '<path d="M38 46c0 11 9 18 22 18s22-7 22-18"/>',
+    mug:
+      '<ellipse cx="60" cy="86" rx="34" ry="6"/>' +
+      '<path d="M38 50h36v22a11 11 0 0 1-11 11H49a11 11 0 0 1-11-11z"/>' +
+      '<path d="M74 57c11 0 12 17-1 19"/>' +
+      '<path d="M50 41c3-4-3-7 0-11"/>' +
+      '<path d="M62 41c3-4-3-7 0-11"/>',
+    woodtray:
+      '<rect x="22" y="48" width="76" height="32" rx="8"/>' +
+      '<rect x="29" y="54" width="62" height="20" rx="5" opacity=".45"/>' +
+      '<path d="M22 56c-5 0-5 10 0 10"/>' +
+      '<path d="M98 56c5 0 5 10 0 10"/>' +
+      '<path d="M40 62c6-3 12 3 18 0s12-3 18 0"/>' +
+      '<path d="M46 69c5-2 10 2 15 0s10-2 15 0" opacity=".6"/>',
+    coaster:
+      '<circle cx="68" cy="50" r="20" opacity=".45"/>' +
+      '<circle cx="52" cy="62" r="20"/>' +
+      '<path d="M37 55c9 4 21 4 30 0"/>' +
+      '<path d="M34 63c11 3 25 3 36 0"/>' +
+      '<path d="M37 71c9-4 21-4 30 0"/>'
+  };
+
+  var state = {
+    data: null,
+    category: 'all',
+    sort: 'recommended',
+    modalProductId: null,
+    lastFocused: null
+  };
+
+  var revealObserver = null;
+  if ('IntersectionObserver' in window) {
+    revealObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -6% 0px' }
+    );
+  }
+
+  function $(selector, scope) {
+    return (scope || document).querySelector(selector);
+  }
+
+  function $all(selector, scope) {
+    return Array.prototype.slice.call((scope || document).querySelectorAll(selector));
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function pad2(num) {
+    var n = String(num == null ? '' : num);
+    return n.length < 2 ? ('0' + n) : n;
+  }
+
+  function safeUrl(url) {
+    if (typeof url !== 'string') return '';
+    var trimmed = url.trim();
+    return /^https:\/\/[^\s"'<>]+$/i.test(trimmed) ? trimmed : '';
+  }
+
+  function observeReveals(scope) {
+    $all('[data-reveal]:not(.is-in)', scope || document).forEach(function (el) {
+      if (revealObserver) revealObserver.observe(el);
+      else el.classList.add('is-in');
+    });
+  }
+
+  function imgMarkup(image, opts) {
+    opts = opts || {};
+    var sizes = opts.sizes || '(max-width: 760px) 48vw, 30vw';
+    var loading = opts.loading || 'lazy';
+    var srcset = image.srcset ? ' srcset="' + escapeHtml(image.srcset) + '"' : '';
+    return (
+      '<img' +
+      ' src="' + escapeHtml(image.src) + '"' +
+      srcset +
+      ' sizes="' + escapeHtml(sizes) + '"' +
+      ' width="' + escapeHtml(image.width || '') + '"' +
+      ' height="' + escapeHtml(image.height || '') + '"' +
+      ' alt="' + escapeHtml(image.alt || '') + '"' +
+      ' loading="' + loading + '" decoding="async">'
+    );
+  }
+
+  function categoryInfo(id) {
+    var cats = (state.data && state.data.categories) || [];
+    for (var i = 0; i < cats.length; i++) {
+      if (cats[i].id === id) return cats[i];
+    }
+    return { id: id, label: id, en: '' };
+  }
+
+  function partnersFor(product) {
+    var partners = (state.data && state.data.partners) || [];
+    if (product && Array.isArray(product.partnerIds) && product.partnerIds.length) {
+      return partners.filter(function (pt) {
+        return product.partnerIds.indexOf(pt.id) !== -1;
+      });
+    }
+    return partners;
+  }
+
+  function statusInfo(product) {
+    var live = partnersFor(product).some(function (pt) {
+      return !!safeUrl(product.links && product.links[pt.id]);
+    });
+    var statuses = (state.data && state.data.statuses) || {};
+    var key = live ? 'live' : 'link-pending';
+    return statuses[key] || { label: key, tone: live ? 'live' : 'pending' };
+  }
+
+  function iconSvg(key) {
+    var inner = ICONS[key] || ICONS.gaiwan;
+    return (
+      '<svg class="icon-art" viewBox="0 0 120 120" aria-hidden="true" focusable="false" ' +
+      'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+      inner + '</svg>'
+    );
+  }
+
+  /* ---------- Brand ---------- */
+  function applyBrand() {
+    var b = (state.data && state.data.brand) || {};
+    $all('[data-brand]').forEach(function (el) {
+      var key = el.getAttribute('data-brand');
+      if (b[key]) el.textContent = b[key];
+    });
+    if (b.name) {
+      var title = b.name + ' — 리빙·공예 제휴 큐레이션';
+      if (b.latin) title += ' (' + b.latin + (b.latinSub ? ' · ' + b.latinSub : '') + ')';
+      document.title = title;
+      var bm = $('.brandmark');
+      if (bm) bm.setAttribute('aria-label', b.name + ' 홈으로');
+    }
+  }
+
+  /* ---------- Partner buttons (2열 제휴 가격 비교) ---------- */
+  function partnerButtonsMarkup(product) {
+    return partnersFor(product)
+      .map(function (pt) {
+        var cls = 'btn-partner btn-partner--' + String(pt.id).replace(/[^a-z0-9_-]/gi, '');
+        var url = safeUrl(product.links && product.links[pt.id]);
+        if (url) {
+          return (
+            '<a class="' + cls + '" href="' + escapeHtml(url) + '" target="_blank" rel="' + PARTNER_REL + '"' +
+            ' data-partner="' + escapeHtml(pt.id) + '" data-partner-state="live">' +
+              '<span class="btn-partner__name">' + escapeHtml(pt.label) + '</span>' +
+              '<span class="btn-partner__sub">' + escapeHtml(pt.activeLabel || '판매처에서 보기') +
+                ' <span aria-hidden="true">↗</span></span>' +
+              '<span class="sr-only">(새 창에서 열림)</span>' +
+            '</a>'
+          );
+        }
+        return (
+          '<span class="' + cls + ' is-pending" aria-disabled="true" data-partner="' + escapeHtml(pt.id) + '" data-partner-state="pending">' +
+            '<span class="btn-partner__name">' + escapeHtml(pt.label) + '</span>' +
+            '<span class="btn-partner__sub">' + escapeHtml(pt.pendingLabel || '링크 발급 대기') + '</span>' +
+          '</span>'
+        );
+      })
+      .join('');
+  }
+
+  /* ---------- Exhibition ---------- */
+  function renderExhibition() {
+    var root = $('#exhibition-root');
+    if (!root) return;
+    var ex = (state.data.exhibitions || [])[0];
+    if (!ex) {
+      root.innerHTML = '';
+      return;
+    }
+
+    var figures = (ex.featured || [])
+      .map(function (item, idx) {
+        return (
+          '<figure class="ex-figure ex-figure--' + (idx + 1) + '">' +
+            imgMarkup(item.image, {
+              sizes: idx === 0 ? '(max-width: 760px) 48vw, 34vw' : '(max-width: 760px) 48vw, 30vw'
+            }) +
+            '<figcaption>' +
+              '<span class="ex-index">' + escapeHtml(item.index) + '</span>' +
+              '<span class="ex-fig-title">' + escapeHtml(item.title) + '</span>' +
+              '<span class="ex-fig-cap">' + escapeHtml(item.caption) + '</span>' +
+            '</figcaption>' +
+          '</figure>'
+        );
+      })
+      .join('');
+
+    var notes = (ex.notes || [])
+      .map(function (note) {
+        return '<li>' + escapeHtml(note) + '</li>';
+      })
+      .join('');
+
+    root.innerHTML =
+      '<header class="ex-head" data-reveal>' +
+        '<div>' +
+          '<p class="eyebrow">' + escapeHtml(ex.eyebrow) + '</p>' +
+          '<div class="ex-title-row">' +
+            '<h2 class="ex-title" id="exhibition-title">' + escapeHtml(ex.title) + '</h2>' +
+          '</div>' +
+          '<p class="ex-status"><span class="ex-status__dot" aria-hidden="true"></span>' + escapeHtml(ex.statusLabel) + '</p>' +
+          '<p class="ex-latin">' + escapeHtml(ex.titleLatin) + '</p>' +
+        '</div>' +
+        '<div class="ex-meta">' +
+          '<p class="ex-lead">' + escapeHtml(ex.lead) + '</p>' +
+          '<p class="ex-period">' + escapeHtml(ex.period) + '</p>' +
+        '</div>' +
+      '</header>' +
+      '<div class="ex-gallery" data-reveal>' + figures + '</div>' +
+      '<div class="ex-body" data-reveal>' +
+        '<div>' +
+          '<p class="ex-curation">' + escapeHtml(ex.curation) + '</p>' +
+          '<div class="ex-actions">' +
+            '<button class="btn btn--light" type="button" data-action="exhibition-collection">큐레이션 컬렉션 보기 <span aria-hidden="true">→</span></button>' +
+            '<a class="btn btn--underline" href="#disclosure">제휴 고지 보기 <span aria-hidden="true">→</span></a>' +
+          '</div>' +
+        '</div>' +
+        '<ul class="ex-notes">' + notes + '</ul>' +
+      '</div>';
+
+    observeReveals(root);
+  }
+
+  /* ---------- Tabs ---------- */
+  function countForCategory(catId) {
+    var products = state.data.products || [];
+    if (catId === 'all') return products.length;
+    return products.filter(function (p) {
+      return p.category === catId;
+    }).length;
+  }
+
+  function renderTabs() {
+    var mount = $('#category-tabs');
+    if (!mount) return;
+    var cats = state.data.categories || [];
+    mount.innerHTML = cats
+      .map(function (cat) {
+        var pressed = cat.id === state.category;
+        return (
+          '<button type="button" class="filter-tab" data-category="' + escapeHtml(cat.id) + '"' +
+          ' aria-pressed="' + (pressed ? 'true' : 'false') + '">' +
+          escapeHtml(cat.label) +
+          '<span class="filter-tab__count">' + countForCategory(cat.id) + '</span>' +
+          '</button>'
+        );
+      })
+      .join('');
+  }
+
+  function updateTabStates() {
+    $all('#category-tabs .filter-tab').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-category') === state.category ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- Product cards ---------- */
+  function platesMarkup(product, extraClass) {
+    var cat = categoryInfo(product.category);
+    var status = statusInfo(product);
+    return (
+      '<div class="plate' + (extraClass ? ' ' + extraClass : '') + '" data-cat="' + escapeHtml(product.category) + '">' +
+        '<span class="badge badge--' + escapeHtml(status.tone) + '">' + escapeHtml(status.label) + '</span>' +
+        '<span class="plate__cat">' + escapeHtml(cat.label) + '</span>' +
+        '<span class="plate__art">' + iconSvg(product.icon) + '</span>' +
+        '<span class="plate__foot">' +
+          '<span class="plate__no">' + escapeHtml(pad2(product.order)) + '</span>' +
+          '<span class="plate__en">' + escapeHtml(cat.en || '') + '</span>' +
+        '</span>' +
+      '</div>'
+    );
+  }
+
+  function productCardMarkup(p) {
+    var tags = (p.tags || [])
+      .map(function (t) {
+        return '#' + escapeHtml(t);
+      })
+      .join(' · ');
+
+    return (
+      '<article class="product-card" data-id="' + escapeHtml(p.id) + '" data-cat="' + escapeHtml(p.category) + '">' +
+        platesMarkup(p, 'plate--card') +
+        '<div class="product-card__body">' +
+          (tags ? '<p class="product-card__tags">' + tags + '</p>' : '') +
+          '<h3 class="product-card__title">' + escapeHtml(p.name) +
+            ' <span class="name-note">' + escapeHtml(p.nameNote || '') + '</span></h3>' +
+          '<p class="product-card__summary">' + escapeHtml(p.summary) + '</p>' +
+          '<dl class="product-card__meta">' +
+            '<div><dt>구매처</dt><dd>쿠팡 · G마켓</dd></div>' +
+            '<div><dt>가격·재고</dt><dd class="is-pending">판매처 실시간 기준</dd></div>' +
+          '</dl>' +
+          '<div class="product-card__actions">' +
+            '<div class="partner-compare" role="group" aria-label="제휴 가격 비교">' +
+              partnerButtonsMarkup(p) +
+            '</div>' +
+            '<div class="product-card__actions-row">' +
+              '<button class="btn--detail" type="button" data-open="' + escapeHtml(p.id) + '" aria-haspopup="dialog">상세 보기</button>' +
+              '<span class="product-card__hint">실사진·가격은 판매처에서</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  function sortedFilteredProducts() {
+    var products = (state.data.products || []).slice();
+    if (state.category !== 'all') {
+      products = products.filter(function (p) {
+        return p.category === state.category;
+      });
+    }
+    products.sort(function (a, b) {
+      if (state.sort === 'name') {
+        return String(a.name).localeCompare(String(b.name), 'ko');
+      }
+      return (a.order || 0) - (b.order || 0);
+    });
+    return products;
+  }
+
+  function renderGrid() {
+    var grid = $('#product-grid');
+    if (!grid) return;
+    var products = sortedFilteredProducts();
+
+    if (!products.length) {
+      grid.innerHTML = '<p class="product-grid__empty">이 카테고리의 큐레이션은 아직 준비 중입니다.</p>';
+    } else {
+      grid.innerHTML = products.map(productCardMarkup).join('');
+    }
+
+    var count = $('#product-count');
+    if (count) {
+      count.innerHTML =
+        escapeHtml(categoryInfo(state.category).label) + ' · <strong>' + products.length + '</strong>점';
+    }
+  }
+
+  /* ---------- Link status (dynamic, honest) ---------- */
+  function linkTotals() {
+    var products = (state.data && state.data.products) || [];
+    var partners = (state.data && state.data.partners) || [];
+    var total = 0;
+    var active = 0;
+    var perPartner = partners.map(function (pt) {
+      var relevant = products.filter(function (p) {
+        return partnersFor(p).some(function (x) { return x.id === pt.id; });
+      });
+      var n = relevant.filter(function (p) {
+        return !!safeUrl(p.links && p.links[pt.id]);
+      }).length;
+      total += relevant.length;
+      active += n;
+      return { partner: pt, active: n, total: relevant.length };
+    });
+    return { active: active, total: total, perPartner: perPartner, products: products.length };
+  }
+
+  function renderLinkStatus() {
+    var totals = linkTotals();
+    var note = $('#link-status');
+    if (note) {
+      note.innerHTML =
+        '※ <strong>“링크 발급 대기”</strong> 버튼은 실제 제휴 링크가 연결되는 즉시 구매 버튼으로 바뀝니다. ' +
+        '임의의 주소는 넣지 않으며, 현재 연결된 제휴 링크는 <strong>' +
+        totals.active + ' / ' + totals.total + '</strong>개입니다.';
+    }
+    var list = $('#link-status-list');
+    if (list) {
+      list.innerHTML =
+        totals.perPartner
+          .map(function (row) {
+            return (
+              '<li><span class="link-status-list__name">' + escapeHtml(row.partner.program || row.partner.label) + '</span>' +
+              '<span class="link-status-list__value">' + row.active + ' / ' + row.total + '</span></li>'
+            );
+          })
+          .join('') +
+        '<li><span class="link-status-list__name">자체 브랜드(PB) · 문래도도</span>' +
+        '<span class="link-status-list__value link-status-list__value--soon">합류 예정</span></li>';
+    }
+  }
+
+  /* ---------- Modal ---------- */
+  function buildModalContent(product) {
+    var cat = categoryInfo(product.category);
+    var status = statusInfo(product);
+
+    var highlights = (product.highlights || [])
+      .map(function (h) {
+        return '<li>' + escapeHtml(h) + '</li>';
+      })
+      .join('');
+
+    var storyHtml = (product.story || [])
+      .map(function (para) {
+        return '<p>' + escapeHtml(para) + '</p>';
+      })
+      .join('');
+
+    var tagsHtml = (product.tags || [])
+      .map(function (t) {
+        return '<span>#' + escapeHtml(t) + '</span>';
+      })
+      .join('');
+
+    var specsHtml = (product.specs || [])
+      .map(function (s) {
+        return (
+          '<div><dt>' + escapeHtml(s.label) + '</dt>' +
+          '<dd class="' + (s.pending ? 'is-pending' : '') + '">' + escapeHtml(s.value) + '</dd></div>'
+        );
+      })
+      .join('');
+
+    return (
+      '<div class="modal-visual">' +
+        platesMarkup(product, 'plate--modal') +
+        '<p class="modal-visual__caption">카테고리 아이콘으로 표시한 자리입니다. 실제 상품 사진과 색상은 판매처 페이지에서 확인해 주세요.</p>' +
+        (highlights
+          ? '<div class="modal-highlights">' +
+              '<p class="modal-highlights__title">이런 점을 보고 골랐습니다</p>' +
+              '<ul>' + highlights + '</ul>' +
+            '</div>'
+          : '') +
+      '</div>' +
+      '<div class="modal-info">' +
+        '<div class="modal-badges">' +
+          '<span class="badge badge--' + escapeHtml(status.tone) + '">' + escapeHtml(status.label) + '</span>' +
+          '<span class="modal-category">' + escapeHtml(cat.label) + '</span>' +
+        '</div>' +
+        '<h2 class="modal-title" id="modal-title">' + escapeHtml(product.name) + '</h2>' +
+        (product.nameNote ? '<p class="modal-namenote">' + escapeHtml(product.nameNote) + '</p>' : '') +
+        '<p class="modal-summary">' + escapeHtml(product.summary) + '</p>' +
+        '<div class="modal-story">' + storyHtml + '</div>' +
+        (tagsHtml ? '<div class="modal-tags">' + tagsHtml + '</div>' : '') +
+        '<dl class="modal-specs">' + specsHtml + '</dl>' +
+        '<div class="modal-partners">' +
+          '<h3>제휴 가격 비교</h3>' +
+          '<p class="modal-partners__lead">버튼을 누르면 각 판매처의 실시간 가격과 배송 조건을 확인할 수 있습니다.</p>' +
+          '<div class="partner-compare partner-compare--modal" role="group" aria-label="제휴 가격 비교">' +
+            partnerButtonsMarkup(product) +
+          '</div>' +
+          '<p class="modal-partners__note">' + escapeHtml(PRICE_NOTICE) + '</p>' +
+          '<p class="modal-partners__disclosure">' + escapeHtml((state.data.brand && state.data.brand.disclosure) || '') + '</p>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function openModal(productId) {
+    var product = null;
+    (state.data.products || []).forEach(function (p) {
+      if (p.id === productId) product = p;
+    });
+    if (!product) return;
+
+    var modal = $('#product-modal');
+    var content = $('#modal-content');
+    var dialog = $('.modal__dialog', modal);
+    if (!modal || !content || !dialog) return;
+
+    content.innerHTML = buildModalContent(product);
+    state.modalProductId = productId;
+    state.lastFocused = document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add('no-scroll');
+    dialog.scrollTop = 0;
+    dialog.focus({ preventScroll: true });
+  }
+
+  function closeModal() {
+    var modal = $('#product-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    state.modalProductId = null;
+    document.body.classList.remove('no-scroll');
+    if (state.lastFocused && typeof state.lastFocused.focus === 'function') {
+      state.lastFocused.focus({ preventScroll: true });
+    }
+    state.lastFocused = null;
+  }
+
+  function trapFocus(event) {
+    var modal = $('#product-modal');
+    if (!modal || modal.hidden) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeModal();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    var dialog = $('.modal__dialog', modal);
+    var focusables = $all(
+      'a[href], button:not([disabled]), select, input, textarea, [tabindex]:not([tabindex="-1"])',
+      dialog
+    ).filter(function (el) {
+      return el.offsetParent !== null;
+    });
+    if (!focusables.length) return;
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  /* ---------- Header / navigation ---------- */
+  function initHeader() {
+    var header = $('#site-header');
+    var toggle = $('.nav-toggle');
+    var nav = $('#site-nav');
+
+    function onScroll() {
+      if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
+      updateActiveNav();
+    }
+
+    if (toggle && nav) {
+      toggle.addEventListener('click', function () {
+        var isOpen = nav.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        toggle.setAttribute('aria-label', isOpen ? '메뉴 닫기' : '메뉴 열기');
+      });
+      $all('a', nav).forEach(function (link) {
+        link.addEventListener('click', function () {
+          nav.classList.remove('is-open');
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.setAttribute('aria-label', '메뉴 열기');
+        });
+      });
+      document.addEventListener('click', function (event) {
+        if (!nav.classList.contains('is-open')) return;
+        if (nav.contains(event.target) || toggle.contains(event.target)) return;
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', '메뉴 열기');
+      });
+    }
+
+    var spyIds = ['collection', 'exhibition', 'guide'];
+    function updateActiveNav() {
+      var y = window.scrollY + 150;
+      var current = '';
+      spyIds.forEach(function (id) {
+        var section = document.getElementById(id);
+        if (section && section.offsetTop <= y) current = id;
+      });
+      var disclosure = document.getElementById('disclosure');
+      var guide = document.getElementById('guide');
+      if (disclosure && guide && window.scrollY + 150 >= disclosure.offsetTop && window.scrollY + 150 < guide.offsetTop + guide.offsetHeight) {
+        var dTop = disclosure.getBoundingClientRect().top + window.scrollY;
+        if (dTop <= window.scrollY + 150) current = 'disclosure';
+      }
+      $all('.nav-link[data-nav]').forEach(function (link) {
+        link.classList.toggle('is-active', link.getAttribute('data-nav') === current);
+      });
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 900 && nav && toggle && nav.classList.contains('is-open')) {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', '메뉴 열기');
+      }
+    });
+    onScroll();
+  }
+
+  function initDelegatedEvents() {
+    document.addEventListener('click', function (event) {
+      var target = event.target;
+
+      var openBtn = target.closest ? target.closest('[data-open]') : null;
+      if (openBtn) {
+        openModal(openBtn.getAttribute('data-open'));
+        return;
+      }
+
+      var closeEl = target.closest ? target.closest('[data-modal-close]') : null;
+      if (closeEl) {
+        closeModal();
+        return;
+      }
+
+      var tabBtn = target.closest ? target.closest('#category-tabs .filter-tab') : null;
+      if (tabBtn) {
+        var cat = tabBtn.getAttribute('data-category');
+        if (cat && cat !== state.category) {
+          state.category = cat;
+          updateTabStates();
+          renderGrid();
+        }
+        return;
+      }
+
+      var actionEl = target.closest ? target.closest('[data-action]') : null;
+      if (actionEl) {
+        var action = actionEl.getAttribute('data-action');
+        if (action === 'exhibition-collection') {
+          state.category = 'all';
+          updateTabStates();
+          renderGrid();
+          var collection = document.getElementById('collection');
+          if (collection) collection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    });
+
+    document.addEventListener('change', function (event) {
+      if (event.target && event.target.id === 'sort-select') {
+        state.sort = event.target.value;
+        renderGrid();
+      }
+    });
+
+    document.addEventListener('keydown', trapFocus);
+  }
+
+  /* ---------- Boot ---------- */
+  function boot(data) {
+    if (!data) return;
+    state.data = data;
+    applyBrand();
+    renderExhibition();
+    renderTabs();
+    renderGrid();
+    renderLinkStatus();
+    observeReveals(document);
+  }
+
+  function start() {
+    initHeader();
+    initDelegatedEvents();
+    observeReveals(document);
+
+    if (window.CATALOG_DATA) {
+      boot(window.CATALOG_DATA);
+      return;
+    }
+
+    if (typeof fetch === 'function') {
+      fetch('data/products.json')
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(boot)
+        .catch(function () {
+          var grid = $('#product-grid');
+          if (grid) {
+            grid.innerHTML = '<p class="product-grid__empty">상품 데이터를 불러오지 못했습니다. data/products.js 파일을 확인해 주세요.</p>';
+          }
+        });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else {
+    start();
+  }
+})();
