@@ -4,12 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>결 편집숍 — 리빙·공예 제휴 큐레이션 (GYEOL · Living &amp; Craft Edit)</title>
-  <meta name="description" content="결 편집숍은 쿠팡 파트너스·G마켓 큐레이터 제휴로 리빙·공예 아이템 10가지를 카테고리별로 골라 놓은 편집숍입니다. 상황별 바로 고르기, 소재·관리 비교표, 고르기 전 체크 가이드로 30초 안에 고를 수 있습니다.">
+  <meta name="description" content="다기, 선물, 향, 식기, 식탁 정리까지 리빙·공예 품목을 다섯 가지 질문으로 고릅니다. 두 보기의 좋은 점과 아쉬운 점, 사지 않아도 되는 경우를 먼저 알려 드리는 제휴 편집숍입니다.">
   <meta name="theme-color" content="#f3eee5">
+  <!-- 쿠팡·G마켓 링크가 모두 열리기 전에는 검색에 노출하지 않는다. 열리면 이 줄을 지운다. -->
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://rofworld-cyber.github.io/gyeol-edit/">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rofworld-cyber.github.io/gyeol-edit/">
   <meta property="og:title" content="결 편집숍 — 리빙·공예 제휴 큐레이션">
   <meta property="og:description" content="매일의 식탁과 방 한쪽, 고를 결만 모았습니다. 쿠팡·G마켓 제휴 리빙·공예 10선, 상황별 바로 고르기와 소재·관리 비교 가이드.">
-  <meta property="og:image" content="assets/og-cover.png">
+  <meta property="og:image" content="https://rofworld-cyber.github.io/gyeol-edit/assets/og-cover.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -42,8 +46,8 @@
         <span></span>
       </button>
       <nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
+        <a class="nav-link" href="#picks" data-nav="picks">질문으로 고르기</a>
         <a class="nav-link" href="#collection" data-nav="collection">큐레이션</a>
-        <a class="nav-link" href="#picks" data-nav="picks">상황별 추천</a>
         <a class="nav-link" href="#matrix" data-nav="matrix">소재·관리</a>
         <a class="nav-link" href="#faq" data-nav="faq">FAQ</a>
         <a class="nav-link nav-link--cta" href="#disclosure" data-nav="disclosure">제휴 고지</a>
@@ -63,18 +67,17 @@
           </h1>
           <p class="hero__title-en" aria-hidden="true">Living &amp; Craft Edit</p>
           <p class="hero__lead">
-            매일의 식탁과 방 한쪽에 놓일 만한 리빙·공예 아이템을 카테고리별로 골라 놓은
-            제휴 큐레이션 숍입니다. 30초 안에 고를 수 있도록 상황별 추천과 소재별 관리 비교표,
-            고르기 전 체크 가이드를 함께 담았습니다. 상품 자리에는 카테고리 도판을 두었고,
-            판매처 링크가 발급되는 대로 각 버튼이 구매 링크로 열립니다.
+            다섯 가지 질문에서 내 상황에 가까운 쪽만 고르세요. 보기마다 좋은 점과 아쉬운 점을
+            나란히 적고, 사지 않아도 되는 경우를 먼저 알려 드립니다. 직접 사용한 후기가 아니라
+            소재와 구성을 기준으로 한 편집 의견입니다.
           </p>
           <div class="hero__actions">
-            <a class="btn btn--primary" href="#collection">카테고리 둘러보기 <span aria-hidden="true">→</span></a>
-            <a class="btn btn--ghost" href="#picks">상황별 추천 보기</a>
+            <a class="btn btn--primary" href="#picks">질문으로 고르기 <span aria-hidden="true">→</span></a>
+            <a class="btn btn--ghost" href="#collection">열 가지 모두 보기</a>
           </div>
           <ul class="hero__meta" aria-label="편집숍 요약">
             <li><span>큐레이션</span>리빙·공예 10선</li>
-            <li><span>상황별 추천</span>5가지 상황</li>
+            <li><span>질문으로 고르기</span>질문 5개 · 보기 2개씩</li>
             <li><span>제휴 판매처</span>쿠팡 · G마켓</li>
           </ul>
         </div>
@@ -95,16 +98,37 @@
       </div>
     </section>
 
+    <!-- ============ Pick by Need ============ -->
+    <section class="picks" id="picks" aria-labelledby="picks-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow eyebrow--ink"><span class="eyebrow__en">Pick by Need</span>질문으로 고르기</p>
+          <div class="section-head__row">
+            <h2 class="section-title" id="picks-title">질문 하나에<br>보기 두 개</h2>
+            <p class="section-desc">
+              내 상황에 가까운 쪽을 고르면 됩니다. <em>먼저 볼 쪽</em>은 처음 사는 분을 기준으로 한
+              편집 의견입니다. 품목 이름을 누르면 상세 정보가 열립니다.
+            </p>
+          </div>
+        </header>
+        <div class="picks-grid" id="picks-grid">
+          <noscript>
+            <p class="picks__fallback">상황별 추천을 보려면 JavaScript를 켜 주세요.</p>
+          </noscript>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ Collection ============ -->
     <section class="collection" id="collection" aria-labelledby="collection-title">
       <div class="container">
         <header class="section-head" data-reveal>
           <p class="eyebrow eyebrow--ink"><span class="eyebrow__en">The Curation</span>큐레이션</p>
           <div class="section-head__row">
-            <h2 class="section-title" id="collection-title">이번 주 리빙·공예 10선</h2>
+            <h2 class="section-title" id="collection-title">리빙·공예 열 가지</h2>
             <p class="section-desc">
-              다기와 향, 식기와 우드 소품까지. 매일 손이 가는 소재와 형태를 기준으로 골랐습니다.
-              각 카드의 쿠팡·G마켓 버튼에서 판매처별 가격을 비교해 보세요.
+              카드마다 한 줄 결론과 건너뛸 분을 먼저 적었습니다.
+              쿠팡과 G마켓 링크가 둘 다 확인된 품목부터 버튼이 열립니다.
               <em>가격과 재고, 배송 조건은 각 판매처의 실시간 결제 화면을 기준으로 확인해 주세요.</em>
             </p>
           </div>
@@ -127,27 +151,6 @@
         <div class="product-grid" id="product-grid"></div>
 
         <p class="collection__note" id="link-status" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <!-- ============ Pick by Need ============ -->
-    <section class="picks" id="picks" aria-labelledby="picks-title">
-      <div class="container">
-        <header class="section-head" data-reveal>
-          <p class="eyebrow eyebrow--ink"><span class="eyebrow__en">Pick by Need</span>상황별 바로 고르기</p>
-          <div class="section-head__row">
-            <h2 class="section-title" id="picks-title">30초 안에 고르는<br>다섯 가지 상황</h2>
-            <p class="section-desc">
-              무엇에 쓰려는지 먼저 정하면 고를 폭이 확 줄어듭니다. 상황마다 추천 품목과 한 줄 이유,
-              그리고 <em>이런 분은 패스하세요</em>를 함께 적었습니다. 품목 이름을 누르면 상세 정보가 열립니다.
-            </p>
-          </div>
-        </header>
-        <div class="picks-grid" id="picks-grid">
-          <noscript>
-            <p class="picks__fallback">상황별 추천을 보려면 JavaScript를 켜 주세요.</p>
-          </noscript>
-        </div>
       </div>
     </section>
 
@@ -181,10 +184,10 @@
         <header class="section-head" data-reveal>
           <p class="eyebrow eyebrow--ink"><span class="eyebrow__en">Before You Buy</span>고르기 전 체크 가이드 &amp; FAQ</p>
           <div class="section-head__row">
-            <h2 class="section-title" id="faq-title">사기 전에 헷갈리는<br>질문 네 가지</h2>
+            <h2 class="section-title" id="faq-title">사기 전에 헷갈리는<br>질문 다섯 가지</h2>
             <p class="section-desc">
-              마감과 소재, 판매처 가격 차이, 사용 가능 범위, 링크 발급 시점까지.
-              구매 버튼을 누르기 전에 가장 많이 묻는 질문을 먼저 정리했습니다.
+              마감과 소재, 판매처 가격 차이, 사용 가능 범위, 링크가 열리는 기준,
+              추천 방법까지 먼저 정리했습니다.
             </p>
           </div>
         </header>
@@ -237,11 +240,11 @@
             <dl class="disclosure__list">
               <div>
                 <dt>쿠팡 파트너스</dt>
-                <dd>이 페이지의 제휴 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</dd>
+                <dd>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</dd>
               </div>
               <div>
                 <dt>G마켓 큐레이터</dt>
-                <dd>이 포스팅은 G마켓 큐레이터 활동의 일환으로, 구매 발생 시 일정액의 수수료를 지급받습니다.</dd>
+                <dd>이 포스팅은 G마켓 큐레이터 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</dd>
               </div>
               <div>
                 <dt>가격·재고 안내</dt>
@@ -257,8 +260,7 @@
               <p class="disclosure__status-title">제휴 링크 연결 현황</p>
               <ul class="link-status-list" id="link-status-list"></ul>
               <p class="disclosure__status-note">
-                링크를 발급받아 <code>catalog/data/products.json</code>의 <code>links</code>에 입력하면
-                해당 버튼이 자동으로 구매 링크로 바뀝니다. 임의의 주소는 넣지 않습니다.
+                두 판매처의 공식 제휴 링크가 모두 확인된 품목만 구매 버튼을 엽니다.
               </p>
             </aside>
           </div>
@@ -277,7 +279,7 @@
       </div>
       <nav class="site-footer__nav" aria-label="푸터 메뉴">
         <a href="#collection">큐레이션</a>
-        <a href="#picks">상황별 추천</a>
+        <a href="#picks">질문으로 고르기</a>
         <a href="#matrix">소재·관리</a>
         <a href="#faq">FAQ</a>
         <a href="#guide">편집 기준</a>
@@ -286,7 +288,6 @@
       <div class="site-footer__legal">
         <p>© <span data-brand="name">결 편집숍</span> (<span data-brand="latin">GYEOL</span> · <span data-brand="latinSub">Living &amp; Craft Edit</span>)</p>
         <p class="site-footer__notice">제휴 고지 — <span data-brand="disclosure">이 페이지의 제휴 링크는 쿠팡 파트너스 및 G마켓 큐레이터 활동의 일환으로, 구매 시 일정액의 수수료를 제공받습니다.</span></p>
-        <p class="site-footer__placeholder">[운영 가이드 / 정식 오픈 시 사업자 정보 표기 예정]</p>
       </div>
     </div>
   </footer>

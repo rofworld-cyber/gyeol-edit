@@ -1,8 +1,8 @@
 /* =========================================================
    결 편집숍 (GYEOL · Living & Craft Edit) — app.js
    데이터: data/products.js (window.CATALOG_DATA) 또는 data/products.json
-   제휴 링크가 links.coupang / links.gmarket 에 있으면 활성 <a rel="sponsored ...">로,
-   비어 있으면 "링크 발급 대기" 비활성 버튼으로 렌더링한다.
+   모든 판매처(쿠팡·G마켓)의 공식 링크가 있는 상품만 활성 <a rel="sponsored ...">로 열고,
+   하나라도 비어 있으면 두 버튼 모두 "링크 발급 대기"로 둔다.
    ========================================================= */
 (function () {
   'use strict';
@@ -177,10 +177,20 @@
     return partners;
   }
 
+  /* 발급 창구가 준 공식 호스트의 링크만 인정한다 */
+  function partnerUrl(product, pt) {
+    var url = safeUrl(product.links && product.links[pt.id]);
+    return url && url.indexOf('https://' + pt.host + '/') === 0 ? url : '';
+  }
+
+  /* 두 판매처 링크가 모두 있어야 버튼을 연다 */
+  function isReady(product) {
+    var list = partnersFor(product);
+    return list.length > 0 && list.every(function (pt) { return !!partnerUrl(product, pt); });
+  }
+
   function statusInfo(product) {
-    var live = partnersFor(product).some(function (pt) {
-      return !!safeUrl(product.links && product.links[pt.id]);
-    });
+    var live = isReady(product);
     var statuses = (state.data && state.data.statuses) || {};
     var key = live ? 'live' : 'link-pending';
     return statuses[key] || { label: key, tone: live ? 'live' : 'pending' };
@@ -213,11 +223,12 @@
 
   /* ---------- Partner buttons (2열 제휴 가격 비교) ---------- */
   function partnerButtonsMarkup(product) {
+    var ready = isReady(product);
     return partnersFor(product)
       .map(function (pt) {
         var cls = 'btn-partner btn-partner--' + String(pt.id).replace(/[^a-z0-9_-]/gi, '');
-        var url = safeUrl(product.links && product.links[pt.id]);
-        if (url) {
+        if (ready) {
+          var url = partnerUrl(product, pt);
           return (
             '<a class="' + cls + '" href="' + escapeHtml(url) + '" target="_blank" rel="' + PARTNER_REL + '"' +
             ' data-partner="' + escapeHtml(pt.id) + '" data-partner-state="live">' +
@@ -290,48 +301,35 @@
     var mount = $('#picks-grid');
     if (!mount) return;
     var items = state.data.pickByNeed || [];
-    var products = state.data.products || [];
-
-    function findProduct(id) {
-      var found = null;
-      products.forEach(function (p) { if (p.id === id) found = p; });
-      return found;
-    }
 
     mount.innerHTML = items
       .map(function (item) {
         var cat = categoryInfo(item.category);
-        var linked = (item.productIds || [])
-          .map(function (pid) {
-            var p = findProduct(pid);
-            if (!p) return '';
+        var options = (item.options || [])
+          .map(function (opt) {
             return (
-              '<li><button type="button" class="pick-card__product" data-open="' + escapeHtml(p.id) + '" aria-haspopup="dialog">' +
-                '<span>' + escapeHtml(p.name) + '</span><span class="pick-card__arrow" aria-hidden="true">→</span>' +
-                '<span class="sr-only"> 상세 보기</span>' +
-              '</button></li>'
+              '<li class="pick-option' + (opt.recommended ? ' is-recommended' : '') + '">' +
+                '<p class="pick-option__when">' + escapeHtml(opt.when) +
+                  (opt.recommended ? ' <span class="pick-option__badge">먼저 볼 쪽</span>' : '') + '</p>' +
+                '<button type="button" class="pick-card__product" data-open="' + escapeHtml(opt.productId) + '" aria-haspopup="dialog">' +
+                  '<span>' + escapeHtml(opt.label) + '</span><span class="pick-card__arrow" aria-hidden="true">→</span>' +
+                  '<span class="sr-only"> 상세 보기</span>' +
+                '</button>' +
+                '<dl class="pick-option__notes">' +
+                  '<div><dt>좋은 점</dt><dd>' + escapeHtml(opt.good) + '</dd></div>' +
+                  '<div><dt>아쉬운 점</dt><dd>' + escapeHtml(opt.trade) + '</dd></div>' +
+                '</dl>' +
+              '</li>'
             );
           })
           .join('');
 
         return (
           '<article class="pick-card" data-reveal data-pick="' + escapeHtml(item.id) + '" data-cat="' + escapeHtml(item.category) + '">' +
-            '<div class="pick-card__top">' +
-              '<div class="pick-card__plate" data-cat="' + escapeHtml(item.category) + '">' +
-                '<span class="pick-card__no" aria-hidden="true">' + escapeHtml(item.index) + '</span>' +
-                '<span class="pick-card__art">' + iconSvg(item.icon || CATEGORY_ICONS[item.category] || 'gaiwan') + '</span>' +
-              '</div>' +
-              '<div class="pick-card__head">' +
-                '<p class="pick-card__kicker">' + escapeHtml(item.needEn || '') + ' · ' + escapeHtml(cat.label) + '</p>' +
-                '<h3 class="pick-card__need">' + escapeHtml(item.need) + '</h3>' +
-                '<p class="pick-card__pick-title">' + escapeHtml(item.pickTitle) + '</p>' +
-              '</div>' +
-            '</div>' +
-            '<ul class="pick-card__products" aria-label="추천 품목 상세 보기">' + linked + '</ul>' +
-            '<dl class="pick-card__notes">' +
-              '<div class="pick-card__note pick-card__note--reason"><dt>추천 이유</dt><dd>' + escapeHtml(item.reason) + '</dd></div>' +
-              '<div class="pick-card__note pick-card__note--skip"><dt>이런 분은 패스</dt><dd>' + escapeHtml(item.skipIf) + '</dd></div>' +
-            '</dl>' +
+            '<p class="pick-card__kicker">' + escapeHtml(item.index) + ' · ' + escapeHtml(cat.label) + '</p>' +
+            '<h3 class="pick-card__need">' + escapeHtml(item.question) + '</h3>' +
+            '<ul class="pick-options">' + options + '</ul>' +
+            '<p class="pick-card__skip"><strong>둘 다 건너뛸 때</strong> ' + escapeHtml(item.skipIf) + '</p>' +
           '</article>'
         );
       })
@@ -511,7 +509,10 @@
           (tags ? '<p class="product-card__tags">' + tags + '</p>' : '') +
           '<h3 class="product-card__title">' + escapeHtml(p.name) +
             ' <span class="name-note">' + escapeHtml(p.nameNote || '') + '</span></h3>' +
-          '<p class="product-card__summary">' + escapeHtml(p.summary) + '</p>' +
+          '<p class="product-card__verdict">' + escapeHtml(p.verdict || p.summary) + '</p>' +
+          ((p.skipIf || []).length
+            ? '<p class="product-card__skip"><strong>건너뛸 분</strong> ' + escapeHtml(p.skipIf.join(', ')) + '</p>'
+            : '') +
           '<dl class="product-card__meta">' +
             '<div><dt>구매처</dt><dd>쿠팡 · G마켓</dd></div>' +
             '<div><dt>가격·재고</dt><dd class="is-pending">판매처 실시간 기준</dd></div>' +
@@ -579,7 +580,7 @@
         return partnersFor(p).some(function (x) { return x.id === pt.id; });
       });
       var n = relevant.filter(function (p) {
-        return !!safeUrl(p.links && p.links[pt.id]);
+        return !!partnerUrl(p, pt);
       }).length;
       total += relevant.length;
       active += n;
@@ -593,8 +594,7 @@
     var note = $('#link-status');
     if (note) {
       note.innerHTML =
-        '※ <strong>“링크 발급 대기”</strong> 버튼은 실제 제휴 링크가 연결되는 즉시 구매 버튼으로 바뀝니다. ' +
-        '임의의 주소는 넣지 않으며, 현재 연결된 제휴 링크는 <strong>' +
+        '※ 쿠팡과 G마켓 링크가 둘 다 확인된 품목부터 버튼이 열립니다. 현재 확인된 제휴 링크는 <strong>' +
         totals.active + ' / ' + totals.total + '</strong>개입니다.';
     }
     var list = $('#link-status-list');
@@ -628,6 +628,12 @@
       })
       .join('');
 
+    function listBlock(title, rows, mod) {
+      if (!rows || !rows.length) return '';
+      return '<div class="fit fit--' + mod + '"><h3>' + title + '</h3><ul>' +
+        rows.map(function (r) { return '<li>' + escapeHtml(r) + '</li>'; }).join('') + '</ul></div>';
+    }
+
     var tagsHtml = (product.tags || [])
       .map(function (t) {
         return '<span>#' + escapeHtml(t) + '</span>';
@@ -649,7 +655,7 @@
         '<p class="modal-visual__caption">카테고리 아이콘으로 표시한 자리입니다. 실제 상품 사진과 색상은 판매처 페이지에서 확인해 주세요.</p>' +
         (highlights
           ? '<div class="modal-highlights">' +
-              '<p class="modal-highlights__title">이런 점을 보고 골랐습니다</p>' +
+              '<p class="modal-highlights__title">고를 때 볼 점</p>' +
               '<ul>' + highlights + '</ul>' +
             '</div>'
           : '') +
@@ -661,13 +667,20 @@
         '</div>' +
         '<h2 class="modal-title" id="modal-title">' + escapeHtml(product.name) + '</h2>' +
         (product.nameNote ? '<p class="modal-namenote">' + escapeHtml(product.nameNote) + '</p>' : '') +
+        (product.verdict ? '<p class="modal-verdict">' + escapeHtml(product.verdict) + '</p>' : '') +
+        '<div class="fit-grid">' +
+          listBlock('이런 분께', product.forWhom, 'yes') +
+          listBlock('건너뛸 분', product.skipIf, 'skip') +
+        '</div>' +
         '<p class="modal-summary">' + escapeHtml(product.summary) + '</p>' +
         '<div class="modal-story">' + storyHtml + '</div>' +
         (tagsHtml ? '<div class="modal-tags">' + tagsHtml + '</div>' : '') +
         '<dl class="modal-specs">' + specsHtml + '</dl>' +
         '<div class="modal-partners">' +
           '<h3>제휴 가격 비교</h3>' +
-          '<p class="modal-partners__lead">버튼을 누르면 각 판매처의 실시간 가격과 배송 조건을 확인할 수 있습니다.</p>' +
+          '<p class="modal-partners__lead">' + (isReady(product)
+            ? '버튼을 누르면 각 판매처의 실시간 가격과 배송 조건을 확인할 수 있습니다.'
+            : '두 판매처 링크가 모두 확인되면 버튼이 열립니다.') + '</p>' +
           '<div class="partner-compare partner-compare--modal" role="group" aria-label="제휴 가격 비교">' +
             partnerButtonsMarkup(product) +
           '</div>' +
@@ -790,7 +803,7 @@
       });
     }
 
-    var spyIds = ['collection', 'picks', 'matrix', 'faq'];
+    var spyIds = ['picks', 'collection', 'matrix', 'faq'];
     function updateActiveNav() {
       var y = window.scrollY + 150;
       var current = '';
