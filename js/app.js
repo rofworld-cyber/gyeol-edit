@@ -128,6 +128,17 @@
     return n.length < 2 ? ('0' + n) : n;
   }
 
+  function titleCase(value) {
+    return String(value || '')
+      .split(/\s+/)
+      .map(function (word) {
+        if (!word) return word;
+        if (word === word.toUpperCase() && word.length <= 3) return word;
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      })
+      .join(' ');
+  }
+
   function safeUrl(url) {
     if (typeof url !== 'string') return '';
     var trimmed = url.trim();
@@ -189,7 +200,7 @@
     var inner = ICONS[key] || ICONS.gaiwan;
     return (
       '<svg class="icon-art" viewBox="0 0 120 120" aria-hidden="true" focusable="false" ' +
-      'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+      'fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">' +
       inner + '</svg>'
     );
   }
@@ -270,10 +281,18 @@
       })
       .join('');
 
+    var kicker = String(ex.eyebrow || '');
+    var kickerParts = kicker.split('·');
+    var kickerEn = kickerParts.length > 1 ? titleCase(kickerParts[0]) : '';
+    var kickerRest = kickerParts.length > 1 ? kickerParts.slice(1).join('·').trim() : kicker;
+
     root.innerHTML =
       '<header class="ex-head" data-reveal>' +
         '<div>' +
-          '<p class="eyebrow">' + escapeHtml(ex.eyebrow) + '</p>' +
+          '<p class="eyebrow">' +
+            (kickerEn ? '<span class="eyebrow__en">' + escapeHtml(kickerEn) + '</span>' : '') +
+            '<span>' + escapeHtml(kickerRest) + '</span>' +
+          '</p>' +
           '<div class="ex-title-row">' +
             '<h2 class="ex-title" id="exhibition-title">' + escapeHtml(ex.title) + '</h2>' +
           '</div>' +
@@ -339,26 +358,28 @@
     var status = statusInfo(product);
     return (
       '<div class="plate' + (extraClass ? ' ' + extraClass : '') + '" data-cat="' + escapeHtml(product.category) + '">' +
+        '<span class="plate__no" aria-hidden="true">' + escapeHtml(pad2(product.order)) + '</span>' +
         '<span class="badge badge--' + escapeHtml(status.tone) + '">' + escapeHtml(status.label) + '</span>' +
         '<span class="plate__cat">' + escapeHtml(cat.label) + '</span>' +
         '<span class="plate__art">' + iconSvg(product.icon) + '</span>' +
-        '<span class="plate__foot">' +
-          '<span class="plate__no">' + escapeHtml(pad2(product.order)) + '</span>' +
-          '<span class="plate__en">' + escapeHtml(cat.en || '') + '</span>' +
-        '</span>' +
+        '<span class="plate__en" aria-hidden="true">' + escapeHtml(cat.en || '') + '</span>' +
       '</div>'
     );
   }
 
-  function productCardMarkup(p) {
+  function productCardMarkup(p, enterIndex) {
     var tags = (p.tags || [])
       .map(function (t) {
         return '#' + escapeHtml(t);
       })
       .join(' · ');
+    var enterAttr = '';
+    if (typeof enterIndex === 'number' && enterIndex >= 0) {
+      enterAttr = ' style="--i:' + Math.min(enterIndex, 6) + '"';
+    }
 
     return (
-      '<article class="product-card" data-id="' + escapeHtml(p.id) + '" data-cat="' + escapeHtml(p.category) + '">' +
+      '<article class="product-card' + (enterAttr ? ' is-entering' : '') + '" data-id="' + escapeHtml(p.id) + '" data-cat="' + escapeHtml(p.category) + '"' + enterAttr + '>' +
         platesMarkup(p, 'plate--card') +
         '<div class="product-card__body">' +
           (tags ? '<p class="product-card__tags">' + tags + '</p>' : '') +
@@ -399,7 +420,7 @@
     return products;
   }
 
-  function renderGrid() {
+  function renderGrid(animate) {
     var grid = $('#product-grid');
     if (!grid) return;
     var products = sortedFilteredProducts();
@@ -407,7 +428,11 @@
     if (!products.length) {
       grid.innerHTML = '<p class="product-grid__empty">이 카테고리의 큐레이션은 아직 준비 중입니다.</p>';
     } else {
-      grid.innerHTML = products.map(productCardMarkup).join('');
+      grid.innerHTML = products
+        .map(function (p, idx) {
+          return productCardMarkup(p, animate ? idx : -1);
+        })
+        .join('');
     }
 
     var count = $('#product-count');
@@ -529,6 +554,8 @@
     );
   }
 
+  var modalCloseTimer = null;
+
   function openModal(productId) {
     var product = null;
     (state.data.products || []).forEach(function (p) {
@@ -541,25 +568,41 @@
     var dialog = $('.modal__dialog', modal);
     if (!modal || !content || !dialog) return;
 
+    if (modalCloseTimer) {
+      clearTimeout(modalCloseTimer);
+      modalCloseTimer = null;
+    }
     content.innerHTML = buildModalContent(product);
     state.modalProductId = productId;
     state.lastFocused = document.activeElement;
     modal.hidden = false;
     document.body.classList.add('no-scroll');
     dialog.scrollTop = 0;
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () {
+        modal.classList.add('is-open');
+      });
+    } else {
+      modal.classList.add('is-open');
+    }
     dialog.focus({ preventScroll: true });
   }
 
   function closeModal() {
     var modal = $('#product-modal');
     if (!modal || modal.hidden) return;
-    modal.hidden = true;
+    modal.classList.remove('is-open');
     state.modalProductId = null;
     document.body.classList.remove('no-scroll');
     if (state.lastFocused && typeof state.lastFocused.focus === 'function') {
       state.lastFocused.focus({ preventScroll: true });
     }
     state.lastFocused = null;
+    if (modalCloseTimer) clearTimeout(modalCloseTimer);
+    modalCloseTimer = setTimeout(function () {
+      modal.hidden = true;
+      modalCloseTimer = null;
+    }, 190);
   }
 
   function trapFocus(event) {
@@ -675,7 +718,7 @@
         if (cat && cat !== state.category) {
           state.category = cat;
           updateTabStates();
-          renderGrid();
+          renderGrid(true);
         }
         return;
       }
@@ -686,7 +729,7 @@
         if (action === 'exhibition-collection') {
           state.category = 'all';
           updateTabStates();
-          renderGrid();
+          renderGrid(true);
           var collection = document.getElementById('collection');
           if (collection) collection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -696,7 +739,7 @@
     document.addEventListener('change', function (event) {
       if (event.target && event.target.id === 'sort-select') {
         state.sort = event.target.value;
-        renderGrid();
+        renderGrid(true);
       }
     });
 
