@@ -2,9 +2,9 @@
    python3 tools/build_data_js.py 를 실행하세요. */
 window.CATALOG_DATA = {
   "meta": {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "updatedAt": "2027-01-01",
-    "note": "결 편집숍(GYEOL) 리빙·공예 제휴 편집숍 데이터. 새 상품·카테고리·링크는 이 파일만 수정한 뒤 python3 tools/build_data_js.py 를 실행하면 data/products.js 에 반영됩니다. 링크 발급 전에는 links.coupang / links.gmarket 을 빈 값으로 두며, 임의의 주소를 넣지 않습니다."
+    "note": "결 편집숍(GYEOL) v3 리빙·공예 제휴 편집숍 데이터. 새 상품·카테고리·링크·상황별 추천·소재 관리표·FAQ는 이 파일만 수정한 뒤 python3 tools/build_data_js.py 를 실행하면 data/products.js 에 반영됩니다. 링크 발급 전에는 links.coupang / links.gmarket 을 빈 값으로 두며, 임의의 주소를 넣지 않습니다."
   },
   "brand": {
     "name": "결 편집숍",
@@ -73,75 +73,161 @@ window.CATALOG_DATA = {
       "tone": "pending"
     }
   },
-  "exhibitions": [
+  "hero": {
+    "caption": "다섯 카테고리 대표 도판과 이번 호 인덱스",
+    "indexTitle": "이번 호 인덱스",
+    "indexEn": "Vol. 01 Index",
+    "indexNote": "리빙·공예 10선 · 5 카테고리 · 제휴 판매처 쿠팡·G마켓"
+  },
+  "pickByNeed": [
     {
-      "id": "mullaedodo-pb-preview",
-      "eyebrow": "COMING PB · MULLAEDODO CERAMICS",
-      "title": "문래도도 도자기 특별전",
-      "titleLatin": "Mullaedodo Ceramics — Coming as Own Brand",
-      "statusLabel": "자체 브랜드(PB) · 판로 오픈 예정",
-      "period": "2027 · 판로 오픈 준비 중",
-      "lead": "수수료 0%의 자체 브랜드(PB)로 합류할 문래도도 도자기. 스마트스토어·아이디어스·Etsy 판로가 열리면 이 자리에서 정식으로 소개합니다.",
-      "curation": "결 편집숍은 지금 쿠팡과 G마켓의 제휴 큐레이션으로 시작합니다. 그리고 문래도도(아르테미스 스튜디오)의 도자기는 판매 채널이 열리는 시점에 자체 브랜드(PB) 작품으로 이 자리에 합류합니다. 하늘개완에는 맑은 하늘빛 유약을, 연담에는 물결을 닮은 연둣빛을 담았습니다. 제휴 수수료가 붙지 않는 자체 작품으로, 편집숍의 첫 대표 컬렉션이 될 예정입니다.",
-      "featured": [
-        {
-          "productId": "haneul-gaewan",
-          "index": "01",
-          "title": "하늘개완",
-          "caption": "옆모습 · 세로 컷",
-          "image": {
-            "src": "assets/haneul-gaewan-portrait-1600.jpg",
-            "srcset": "assets/haneul-gaewan-portrait-800.jpg 533w, assets/haneul-gaewan-portrait-1600.jpg 1067w, assets/haneul-gaewan-portrait-2400.jpg 1600w",
-            "alt": "하늘빛 유약의 뚜껑 있는 개완을 옆에서 세로로 담은 자체 보유 사진",
-            "width": 1067,
-            "height": 1600
-          }
-        },
-        {
-          "productId": "yeondam",
-          "index": "02",
-          "title": "연담",
-          "caption": "위에서 내려다본 컷",
-          "image": {
-            "src": "assets/yeondam-top-1600.jpg",
-            "srcset": "assets/yeondam-top-800.jpg 800w, assets/yeondam-top-1600.jpg 1600w, assets/yeondam-top-2400.jpg 2400w",
-            "alt": "연둣빛 유약의 뚜껑 다기를 위에서 내려다본 자체 보유 사진",
-            "width": 1600,
-            "height": 1067
-          }
-        },
-        {
-          "productId": "dsc06618",
-          "index": "03",
-          "title": "작품명 미정",
-          "caption": "위에서 · DSC06618",
-          "image": {
-            "src": "assets/dsc06618-top-1600.jpg",
-            "srcset": "assets/dsc06618-top-800.jpg 800w, assets/dsc06618-top-1600.jpg 1600w, assets/dsc06618-top-2400.jpg 2400w",
-            "alt": "크림빛 뚜껑과 연둣빛 물결 입술선의 개완을 위에서 내려다본 자체 보유 사진",
-            "width": 1600,
-            "height": 1067
-          }
-        },
-        {
-          "productId": "haneul-gaewan",
-          "index": "04",
-          "title": "하늘개완",
-          "caption": "위에서 내려다본 컷",
-          "image": {
-            "src": "assets/haneul-gaewan-top-1600.jpg",
-            "srcset": "assets/haneul-gaewan-top-800.jpg 800w, assets/haneul-gaewan-top-1600.jpg 1600w, assets/haneul-gaewan-top-2400.jpg 2400w",
-            "alt": "하늘개완을 위에서 내려다본 자체 보유 사진",
-            "width": 1600,
-            "height": 1067
-          }
-        }
+      "id": "start-tea",
+      "index": "01",
+      "need": "처음 차를 시작한다면",
+      "needEn": "Start with Tea",
+      "category": "tea",
+      "icon": "gaiwan",
+      "productIds": [
+        "gaiwan-intro-set"
       ],
-      "notes": [
-        "지금은 쿠팡·G마켓 제휴 큐레이션으로 편집숍을 운영하고, 문래도도는 판로가 열리는 시점에 자체 브랜드(PB)로 합류합니다.",
-        "PB 작품은 제휴 수수료 0%의 자체 판매 상품으로 소개될 예정이며, 판매 가격과 판매처는 오픈 시점에 이 페이지에서 안내합니다.",
-        "작품명과 판매 일정은 작가 확인을 거쳐 확정되며, 모든 작품은 흙을 빚고 유약을 입혀 직접 완성합니다."
-      ]
+      "pickTitle": "개완·다관 입문 세트",
+      "reason": "뚜껑·잔·받침이 함께 오는 기본 구성이라 우리기와 따르기를 한 벌로 시작할 수 있습니다. 유리와 세라믹 중 취향에 맞는 쪽을 고르면 됩니다.",
+      "skipIf": "이미 개완이나 다관이 있어 잔·숙우만 더 필요한 분은 패스하세요."
+    },
+    {
+      "id": "housewarming-gift",
+      "index": "02",
+      "need": "집들이·선물용이라면",
+      "needEn": "Housewarming & Gift",
+      "category": "ceramic",
+      "icon": "vase",
+      "productIds": [
+        "matte-white-vase",
+        "organic-tray-ring-holder"
+      ],
+      "pickTitle": "매트 화이트 화병 · 비정형 트레이",
+      "reason": "꽃이 없어도 공간의 표정을 만드는 무광 화이트 화병과, 현관·화장대 위에 놓기 좋은 비정형 트레이를 함께 고르면 어느 집에 놓아도 부딪히지 않습니다.",
+      "skipIf": "색이 또렷한 인테리어를 좋아하거나, 용도가 분명한 생활용품을 선물하려는 분은 패스하세요."
+    },
+    {
+      "id": "afterwork-scent",
+      "index": "03",
+      "need": "퇴근 후 휴식·향 테라피",
+      "needEn": "After Work Scent",
+      "category": "incense",
+      "icon": "holder",
+      "productIds": [
+        "incense-holder-tray",
+        "sandalwood-stick-set"
+      ],
+      "pickTitle": "세라믹 인센스 홀더 · 팔로산토 세트",
+      "reason": "눕혀 태우는 홀더와 잔잔한 천연 목향 스틱을 함께 두면 책상이나 침실 옆에서 연기를 오래 붙들지 않고 부담 없이 향을 즐길 수 있습니다.",
+      "skipIf": "강한 향이나 연기 자체를 싫어하는 분은 패스하세요."
+    },
+    {
+      "id": "solo-table",
+      "index": "04",
+      "need": "혼밥·식탁 분위기 전환",
+      "needEn": "Table Refresh",
+      "category": "tableware",
+      "icon": "bowl",
+      "productIds": [
+        "matte-pasta-bowl-2p"
+      ],
+      "pickTitle": "무광 파스타볼 2P",
+      "reason": "넓고 완만한 무광 볼 두 개면 파스타·샐러드·국까지 한 벌로 담겨, 반찬 그릇만 있던 혼밥 식탁이 단정해집니다.",
+      "skipIf": "국물이 많은 요리를 한 그릇에 깊게 담는 스타일이거나, 한 개만 있으면 되는 분은 패스하세요."
+    },
+    {
+      "id": "tidy-table",
+      "index": "05",
+      "need": "테이블 정돈·소품 정리",
+      "needEn": "Tidy Table",
+      "category": "wood",
+      "icon": "woodtray",
+      "productIds": [
+        "wood-tea-tray",
+        "coaster-set-4p"
+      ],
+      "pickTitle": "우드 차판 · 라탄 티코스터",
+      "reason": "다기와 스낵을 한 면에 모아 주는 우드 트레이와 컵 자국을 받아 주는 티코스터 4매를 함께 쓰면 식탁 위가 한 번에 정리됩니다.",
+      "skipIf": "물기를 자주 닦기 어려운 환경이거나 금속·유리 소재만 선호하는 분은 패스하세요."
+    }
+  ],
+  "materialMatrix": [
+    {
+      "id": "ceramic",
+      "name": "도자기·세라믹",
+      "en": "Ceramic",
+      "category": "ceramic",
+      "icon": "vase",
+      "space": "거실 선반 · 식탁 · 현관",
+      "care": "부드러운 스펀지와 미온수로 세척하고, 씻은 뒤 물기를 바로 닦아 말립니다.",
+      "caution": "급격한 온도 변화를 피하고, 전자레인지·식기세척기 사용 가능 여부는 제품 표기를 확인하세요. 유약면에는 금속 수세미를 쓰지 않습니다.",
+      "tip": "무광은 기름기와 물때가 잘 보이므로 사용 직후 헹궈 닦는 습관이 오래 쓰는 비결입니다. 유광은 물때가 적게 보입니다.",
+      "match": "매트 화이트 세라믹 화병 · 비정형 도자기 트레이 · 무광 파스타볼 2P · 미니멀 머그·소서 세트"
+    },
+    {
+      "id": "glass",
+      "name": "유리",
+      "en": "Glass",
+      "category": "tea",
+      "icon": "gaiwan",
+      "space": "창가 · 밝은 식탁 · 차 자리",
+      "care": "미온수와 중성세제로 씻고, 물때는 구연산을 푼 물에 잠시 담가 부드럽게 닦습니다.",
+      "caution": "급격한 온도 차와 충격에 약합니다. 내열 여부와 전자레인지 사용 가능 여부는 판매처 표기를 확인하세요.",
+      "tip": "보관할 때 서로 닿지 않게 두면 흠집이 줄고, 우려낸 차의 빛깔을 그대로 보여 주어 다기에 잘 어울립니다.",
+      "match": "유리·세라믹 개완·다관 입문 세트 · 차 거름망·숙우(공도배) 2인 티세트"
+    },
+    {
+      "id": "wood",
+      "name": "우드·라탄",
+      "en": "Wood & Rattan",
+      "category": "wood",
+      "icon": "woodtray",
+      "space": "차 자리 · 식탁 · 현관",
+      "care": "물에 오래 담그지 않고 젖은 천으로 닦은 뒤, 마른 천으로 물기를 바로 제거합니다.",
+      "caution": "물·열·직사광선에 약합니다. 오일 마감 여부를 확인하고, 라탄은 물기가 많은 컵에 자국이 남을 수 있습니다.",
+      "tip": "주기적으로 소량의 우드 오일로 마감을 보충하고 통풍이 잘되는 곳에 두면 결이 오래 살아 있습니다.",
+      "match": "월넛·아카시아 우드 차판·서빙 트레이 · 라탄·린넨 티코스터 4매 세트"
+    },
+    {
+      "id": "incense",
+      "name": "인센스·원목향",
+      "en": "Incense & Wood Scent",
+      "category": "incense",
+      "icon": "holder",
+      "space": "책상 · 침실 옆 · 휴식 자리",
+      "care": "재받침은 마른 천으로 비우고, 홀더는 물티슈로 닦은 뒤 완전히 건조합니다.",
+      "caution": "타는 동안 자리를 비우지 말고 가연물에서 떨어뜨려 공기를 순환시키세요. 어린이와 반려동물 손이 닿는 곳은 피하고, 원료와 연소 시간은 판매처 표기를 확인합니다.",
+      "tip": "한 번에 하나씩 태우고 잔여 재를 바로 비우면 냄새가 덜 배어 홀더를 오래 깨끗하게 쓸 수 있습니다.",
+      "match": "세라믹·스톤 인센스 홀더 & 트레이 · 천연 백단향·팔로산토 스틱 홀더 세트"
+    }
+  ],
+  "faq": [
+    {
+      "id": "glossy-vs-matte",
+      "no": "Q1",
+      "question": "유광과 무광 세라믹은 뭐가 다른가요?",
+      "answer": "유광은 유약이 빛을 반사해 또렷하고 반짝이는 인상을, 무광은 빛을 부드럽게 머금어 차분한 인상을 줍니다. 무광은 물때와 기름 자국이 유광보다 눈에 띌 수 있어 사용 후 바로 닦아 말리는 습관이 중요합니다. 식기세척기 사용 가능 여부는 마감과 별개로 제품 표기를 확인하세요."
+    },
+    {
+      "id": "price-differs",
+      "no": "Q2",
+      "question": "쿠팡·G마켓 버튼에서 가격이 다를 수 있나요?",
+      "answer": "네. 같은 품목이라도 판매처마다 판매가·쿠폰·배송비·배송 조건이 다를 수 있습니다. 이 페이지는 실시간 가격을 표시하지 않으므로, 카드의 두 버튼을 차례로 눌러 각 판매처의 실시간 결제 화면에서 가격과 재고를 비교해 주세요."
+    },
+    {
+      "id": "appliance-safe",
+      "no": "Q3",
+      "question": "식기세척기·전자레인지 사용 가능 여부는 어디서 확인하나요?",
+      "answer": "제품마다 달라 이 페이지에서 단정하지 않습니다. 판매처 상세 페이지의 사용 가능 표기와 주의사항을 확인하고, 표기가 없으면 구매 전 판매처에 문의하는 것이 정확합니다. 특히 금선 장식·수작업 유약·우드 제품은 사용 가능 범위가 달라 주의가 필요합니다."
+    },
+    {
+      "id": "link-pending",
+      "no": "Q4",
+      "question": "링크가 '발급 대기'로 보이는 품목은 언제 열리나요?",
+      "answer": "쿠팡 파트너스·G마켓 큐레이터 제휴 링크가 발급되는 대로 해당 버튼이 자동으로 구매 링크로 바뀝니다. 임의의 주소를 넣지 않기 때문에 발급 전까지는 '링크 발급 대기'로 표시되며, 상품 정보와 판매처 비교는 그대로 볼 수 있습니다. 연결 현황은 아래 제휴 고지 영역에서 확인할 수 있습니다."
     }
   ],
   "products": [

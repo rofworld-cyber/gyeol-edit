@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>결 편집숍 — 리빙·공예 제휴 큐레이션 (GYEOL · Living &amp; Craft Edit)</title>
-  <meta name="description" content="결 편집숍은 쿠팡 파트너스·G마켓 큐레이터 제휴로 리빙·공예 아이템 10가지를 카테고리별로 골라 놓은 편집숍입니다. 판매처별 가격을 비교하고, 문래도도 도자기 특별전(PB 합류 예정)을 미리 만나 보세요.">
+  <meta name="description" content="결 편집숍은 쿠팡 파트너스·G마켓 큐레이터 제휴로 리빙·공예 아이템 10가지를 카테고리별로 골라 놓은 편집숍입니다. 상황별 바로 고르기, 소재·관리 비교표, 고르기 전 체크 가이드로 30초 안에 고를 수 있습니다.">
   <meta name="theme-color" content="#f3eee5">
   <meta property="og:type" content="website">
   <meta property="og:title" content="결 편집숍 — 리빙·공예 제휴 큐레이션">
-  <meta property="og:description" content="매일의 식탁과 방 한쪽, 고를 결만 모았습니다. 쿠팡·G마켓 제휴 리빙·공예 큐레이션 10선과 문래도도 도자기 특별전 예고.">
-  <meta property="og:image" content="assets/og-cover.jpg">
+  <meta property="og:description" content="매일의 식탁과 방 한쪽, 고를 결만 모았습니다. 쿠팡·G마켓 제휴 리빙·공예 10선, 상황별 바로 고르기와 소재·관리 비교 가이드.">
+  <meta property="og:image" content="assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,8 +43,9 @@
       </button>
       <nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
         <a class="nav-link" href="#collection" data-nav="collection">큐레이션</a>
-        <a class="nav-link" href="#exhibition" data-nav="exhibition">특별전</a>
-        <a class="nav-link" href="#guide" data-nav="guide">편집 기준</a>
+        <a class="nav-link" href="#picks" data-nav="picks">상황별 추천</a>
+        <a class="nav-link" href="#matrix" data-nav="matrix">소재·관리</a>
+        <a class="nav-link" href="#faq" data-nav="faq">FAQ</a>
         <a class="nav-link nav-link--cta" href="#disclosure" data-nav="disclosure">제휴 고지</a>
       </nav>
     </div>
@@ -61,39 +64,31 @@
           <p class="hero__title-en" aria-hidden="true">Living &amp; Craft Edit</p>
           <p class="hero__lead">
             매일의 식탁과 방 한쪽에 놓일 만한 리빙·공예 아이템을 카테고리별로 골라 놓은
-            제휴 큐레이션 숍입니다. 쿠팡과 G마켓에서 바로 구매할 수 있고, 아직 자체 촬영이
-            없는 품목은 카테고리 아이콘으로 단정하게 표시했습니다. 판매처 링크가 발급되는 대로
-            각 버튼이 구매 링크로 열립니다.
+            제휴 큐레이션 숍입니다. 30초 안에 고를 수 있도록 상황별 추천과 소재별 관리 비교표,
+            고르기 전 체크 가이드를 함께 담았습니다. 상품 자리에는 카테고리 도판을 두었고,
+            판매처 링크가 발급되는 대로 각 버튼이 구매 링크로 열립니다.
           </p>
           <div class="hero__actions">
             <a class="btn btn--primary" href="#collection">카테고리 둘러보기 <span aria-hidden="true">→</span></a>
-            <a class="btn btn--ghost" href="#exhibition">문래도도 특별전 예고</a>
+            <a class="btn btn--ghost" href="#picks">상황별 추천 보기</a>
           </div>
           <ul class="hero__meta" aria-label="편집숍 요약">
             <li><span>큐레이션</span>리빙·공예 10선</li>
+            <li><span>상황별 추천</span>5가지 상황</li>
             <li><span>제휴 판매처</span>쿠팡 · G마켓</li>
-            <li><span>자체 브랜드</span>문래도도 합류 예정</li>
           </ul>
         </div>
 
         <figure class="hero__visual">
-          <div class="hero__frame">
-            <picture>
-              <source
-                type="image/jpeg"
-                srcset="assets/haneul-gaewan-portrait-800.jpg 533w, assets/haneul-gaewan-portrait-1600.jpg 1067w, assets/haneul-gaewan-portrait-2400.jpg 1600w"
-                sizes="(max-width: 900px) 92vw, 40vw">
-              <img
-                src="assets/haneul-gaewan-portrait-1600.jpg"
-                width="1067"
-                height="1600"
-                alt="하늘빛 유약의 뚜껑 있는 개완 하늘개완을 옆에서 세로로 담은 문래도도 자체 보유 사진"
-                fetchpriority="high">
-            </picture>
+          <div class="hero-collage" id="hero-collage">
+            <noscript>
+              <p class="hero-collage__fallback">카테고리 도판을 보려면 JavaScript를 켜 주세요.</p>
+            </noscript>
           </div>
+          <div class="hero-index" id="hero-index"></div>
           <figcaption class="hero__caption">
-            <span class="hero__caption-no">Plate 01</span>
-            <span class="hero__caption-name">문래도도 · 하늘개완 (자체 보유 도자기 컷)</span>
+            <span class="hero__caption-no">Plates 01–05</span>
+            <span class="hero__caption-name">다섯 카테고리 대표 도판과 이번 호 인덱스</span>
           </figcaption>
           <p class="hero__side-label" aria-hidden="true">GYEOL — LIVING &amp; CRAFT EDIT, SEOUL</p>
         </figure>
@@ -135,12 +130,69 @@
       </div>
     </section>
 
-    <!-- ============ Coming PB Exhibition (dark editorial) ============ -->
-    <section class="exhibition" id="exhibition" aria-labelledby="exhibition-title">
-      <div class="container" id="exhibition-root">
-        <noscript>
-          <p>특별전 정보를 보려면 JavaScript를 켜 주세요.</p>
-        </noscript>
+    <!-- ============ Pick by Need ============ -->
+    <section class="picks" id="picks" aria-labelledby="picks-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow eyebrow--ink"><span class="eyebrow__en">Pick by Need</span>상황별 바로 고르기</p>
+          <div class="section-head__row">
+            <h2 class="section-title" id="picks-title">30초 안에 고르는<br>다섯 가지 상황</h2>
+            <p class="section-desc">
+              무엇에 쓰려는지 먼저 정하면 고를 폭이 확 줄어듭니다. 상황마다 추천 품목과 한 줄 이유,
+              그리고 <em>이런 분은 패스하세요</em>를 함께 적었습니다. 품목 이름을 누르면 상세 정보가 열립니다.
+            </p>
+          </div>
+        </header>
+        <div class="picks-grid" id="picks-grid">
+          <noscript>
+            <p class="picks__fallback">상황별 추천을 보려면 JavaScript를 켜 주세요.</p>
+          </noscript>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Material & Care Matrix (dark editorial) ============ -->
+    <section class="matrix" id="matrix" aria-labelledby="matrix-title">
+      <div class="container">
+        <header class="section-head matrix__head" data-reveal>
+          <p class="eyebrow"><span class="eyebrow__en">Material &amp; Care Matrix</span>소재·관리 한눈 비교표</p>
+          <div class="section-head__row">
+            <h2 class="section-title" id="matrix-title">소재별로 무엇이 다르고, 어떻게 관리할까</h2>
+            <p class="section-desc">
+              도자기·세라믹, 유리, 우드·라탄, 인센스·원목향. 네 소재군의 어울리는 공간과 세척·관리,
+              주의할 점, 오래 쓰는 팁, 잘 맞는 품목을 한 화면에 정리했습니다.
+            </p>
+          </div>
+        </header>
+        <div id="matrix-root">
+          <noscript>
+            <p class="matrix__fallback">소재·관리 비교표를 보려면 JavaScript를 켜 주세요.</p>
+          </noscript>
+        </div>
+        <p class="matrix__note">
+          ※ 사용 가능 범위(식기세척기·전자레인지·내열 등)는 제품마다 다르므로 판매처 상세 표기를 기준으로 확인해 주세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ Checklist & FAQ ============ -->
+    <section class="faq" id="faq" aria-labelledby="faq-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow eyebrow--ink"><span class="eyebrow__en">Before You Buy</span>고르기 전 체크 가이드 &amp; FAQ</p>
+          <div class="section-head__row">
+            <h2 class="section-title" id="faq-title">사기 전에 헷갈리는<br>질문 네 가지</h2>
+            <p class="section-desc">
+              마감과 소재, 판매처 가격 차이, 사용 가능 범위, 링크 발급 시점까지.
+              구매 버튼을 누르기 전에 가장 많이 묻는 질문을 먼저 정리했습니다.
+            </p>
+          </div>
+        </header>
+        <div class="faq-grid" id="faq-list">
+          <noscript>
+            <p class="faq__fallback">자주 묻는 질문을 보려면 JavaScript를 켜 주세요.</p>
+          </noscript>
+        </div>
       </div>
     </section>
 
@@ -225,7 +277,9 @@
       </div>
       <nav class="site-footer__nav" aria-label="푸터 메뉴">
         <a href="#collection">큐레이션</a>
-        <a href="#exhibition">특별전</a>
+        <a href="#picks">상황별 추천</a>
+        <a href="#matrix">소재·관리</a>
+        <a href="#faq">FAQ</a>
         <a href="#guide">편집 기준</a>
         <a href="#disclosure">제휴 고지</a>
       </nav>

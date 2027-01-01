@@ -12,7 +12,7 @@
   var PRICE_NOTICE = '가격과 재고, 배송 조건은 각 판매처의 실시간 결제 화면을 기준으로 확인해 주세요.';
   var PARTNER_REL = 'sponsored nofollow noopener noreferrer';
 
-  /* ---------- 미니멀 카테고리 라인 아이콘 (자체 제작 인라인 SVG) ---------- */
+  /* ---------- 미니멀 카테고리 라인 아이콘 (인라인 SVG) ---------- */
   var ICONS = {
     gaiwan:
       '<ellipse cx="60" cy="88" rx="34" ry="7"/>' +
@@ -86,6 +86,24 @@
       '<path d="M37 71c9-4 21-4 30 0"/>'
   };
 
+  /* 카테고리 대표 도판 아이콘 매핑 (히어로 도판 콜라주·소재 관리표용) */
+  var CATEGORY_ICONS = {
+    tea: 'gaiwan',
+    ceramic: 'vase',
+    tableware: 'bowl',
+    incense: 'holder',
+    wood: 'woodtray'
+  };
+
+  /* 소재·관리 비교표 행 정의 */
+  var MATRIX_ROWS = [
+    { key: 'space', label: '어울리는 공간' },
+    { key: 'care', label: '일상 세척·관리' },
+    { key: 'caution', label: '주의할 점' },
+    { key: 'tip', label: '오래 쓰는 팁' },
+    { key: 'match', label: '잘 맞는 품목' }
+  ];
+
   var state = {
     data: null,
     category: 'all',
@@ -128,17 +146,6 @@
     return n.length < 2 ? ('0' + n) : n;
   }
 
-  function titleCase(value) {
-    return String(value || '')
-      .split(/\s+/)
-      .map(function (word) {
-        if (!word) return word;
-        if (word === word.toUpperCase() && word.length <= 3) return word;
-        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
-      })
-      .join(' ');
-  }
-
   function safeUrl(url) {
     if (typeof url !== 'string') return '';
     var trimmed = url.trim();
@@ -150,23 +157,6 @@
       if (revealObserver) revealObserver.observe(el);
       else el.classList.add('is-in');
     });
-  }
-
-  function imgMarkup(image, opts) {
-    opts = opts || {};
-    var sizes = opts.sizes || '(max-width: 760px) 48vw, 30vw';
-    var loading = opts.loading || 'lazy';
-    var srcset = image.srcset ? ' srcset="' + escapeHtml(image.srcset) + '"' : '';
-    return (
-      '<img' +
-      ' src="' + escapeHtml(image.src) + '"' +
-      srcset +
-      ' sizes="' + escapeHtml(sizes) + '"' +
-      ' width="' + escapeHtml(image.width || '') + '"' +
-      ' height="' + escapeHtml(image.height || '') + '"' +
-      ' alt="' + escapeHtml(image.alt || '') + '"' +
-      ' loading="' + loading + '" decoding="async">'
-    );
   }
 
   function categoryInfo(id) {
@@ -248,75 +238,211 @@
       .join('');
   }
 
-  /* ---------- Exhibition ---------- */
-  function renderExhibition() {
-    var root = $('#exhibition-root');
-    if (!root) return;
-    var ex = (state.data.exhibitions || [])[0];
-    if (!ex) {
-      root.innerHTML = '';
-      return;
-    }
+  /* ---------- Hero visual: 카테고리 도판 5컷 + 이번 호 인덱스 ---------- */
+  function renderHeroVisual() {
+    var collage = $('#hero-collage');
+    var index = $('#hero-index');
+    if (!collage) return;
+    var hero = state.data.hero || {};
+    var cats = (state.data.categories || []).filter(function (c) { return c.id !== 'all'; });
+    var products = state.data.products || [];
 
-    var figures = (ex.featured || [])
-      .map(function (item, idx) {
+    collage.innerHTML = cats
+      .map(function (cat, i) {
         return (
-          '<figure class="ex-figure ex-figure--' + (idx + 1) + '">' +
-            imgMarkup(item.image, {
-              sizes: idx === 0 ? '(max-width: 760px) 48vw, 34vw' : '(max-width: 760px) 48vw, 30vw'
-            }) +
-            '<figcaption>' +
-              '<span class="ex-index">' + escapeHtml(item.index) + '</span>' +
-              '<span class="ex-fig-title">' + escapeHtml(item.title) + '</span>' +
-              '<span class="ex-fig-cap">' + escapeHtml(item.caption) + '</span>' +
-            '</figcaption>' +
-          '</figure>'
+          '<div class="hero-plate hero-plate--' + (i + 1) + '" data-cat="' + escapeHtml(cat.id) + '">' +
+            '<span class="hero-plate__no" aria-hidden="true">' + pad2(i + 1) + '</span>' +
+            '<span class="hero-plate__art">' + iconSvg(CATEGORY_ICONS[cat.id] || 'gaiwan') + '</span>' +
+            '<span class="hero-plate__label">' + escapeHtml(cat.label) + '</span>' +
+            '<span class="hero-plate__en" aria-hidden="true">' + escapeHtml(cat.en || '') + '</span>' +
+          '</div>'
         );
       })
       .join('');
 
-    var notes = (ex.notes || [])
-      .map(function (note) {
-        return '<li>' + escapeHtml(note) + '</li>';
+    if (index) {
+      index.innerHTML =
+        '<div class="hero-index__head">' +
+          '<p class="hero-index__en">' + escapeHtml(hero.indexEn || 'Index') + '</p>' +
+          '<p class="hero-index__title">' + escapeHtml(hero.indexTitle || '이번 호 인덱스') + '</p>' +
+        '</div>' +
+        '<ul class="hero-index__list">' +
+          cats
+            .map(function (cat, i) {
+              var count = products.filter(function (p) { return p.category === cat.id; }).length;
+              return (
+                '<li><button type="button" class="hero-index__row" data-jump-cat="' + escapeHtml(cat.id) + '"' +
+                  ' aria-label="' + escapeHtml(cat.label) + ' ' + count + '종, 큐레이션에서 보기">' +
+                  '<span class="hero-index__no" aria-hidden="true">' + pad2(i + 1) + '</span>' +
+                  '<span class="hero-index__name">' + escapeHtml(cat.label) + '</span>' +
+                  '<span class="hero-index__count">' + count + '종 <span aria-hidden="true">→</span></span>' +
+                '</button></li>'
+              );
+            })
+            .join('') +
+        '</ul>' +
+        '<p class="hero-index__note">' + escapeHtml(hero.indexNote || '') + '</p>';
+    }
+  }
+
+  /* ---------- Pick by Need: 상황별 바로 고르기 ---------- */
+  function renderPicks() {
+    var mount = $('#picks-grid');
+    if (!mount) return;
+    var items = state.data.pickByNeed || [];
+    var products = state.data.products || [];
+
+    function findProduct(id) {
+      var found = null;
+      products.forEach(function (p) { if (p.id === id) found = p; });
+      return found;
+    }
+
+    mount.innerHTML = items
+      .map(function (item) {
+        var cat = categoryInfo(item.category);
+        var linked = (item.productIds || [])
+          .map(function (pid) {
+            var p = findProduct(pid);
+            if (!p) return '';
+            return (
+              '<li><button type="button" class="pick-card__product" data-open="' + escapeHtml(p.id) + '" aria-haspopup="dialog">' +
+                '<span>' + escapeHtml(p.name) + '</span><span class="pick-card__arrow" aria-hidden="true">→</span>' +
+                '<span class="sr-only"> 상세 보기</span>' +
+              '</button></li>'
+            );
+          })
+          .join('');
+
+        return (
+          '<article class="pick-card" data-reveal data-pick="' + escapeHtml(item.id) + '" data-cat="' + escapeHtml(item.category) + '">' +
+            '<div class="pick-card__top">' +
+              '<div class="pick-card__plate" data-cat="' + escapeHtml(item.category) + '">' +
+                '<span class="pick-card__no" aria-hidden="true">' + escapeHtml(item.index) + '</span>' +
+                '<span class="pick-card__art">' + iconSvg(item.icon || CATEGORY_ICONS[item.category] || 'gaiwan') + '</span>' +
+              '</div>' +
+              '<div class="pick-card__head">' +
+                '<p class="pick-card__kicker">' + escapeHtml(item.needEn || '') + ' · ' + escapeHtml(cat.label) + '</p>' +
+                '<h3 class="pick-card__need">' + escapeHtml(item.need) + '</h3>' +
+                '<p class="pick-card__pick-title">' + escapeHtml(item.pickTitle) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<ul class="pick-card__products" aria-label="추천 품목 상세 보기">' + linked + '</ul>' +
+            '<dl class="pick-card__notes">' +
+              '<div class="pick-card__note pick-card__note--reason"><dt>추천 이유</dt><dd>' + escapeHtml(item.reason) + '</dd></div>' +
+              '<div class="pick-card__note pick-card__note--skip"><dt>이런 분은 패스</dt><dd>' + escapeHtml(item.skipIf) + '</dd></div>' +
+            '</dl>' +
+          '</article>'
+        );
       })
       .join('');
 
-    var kicker = String(ex.eyebrow || '');
-    var kickerParts = kicker.split('·');
-    var kickerEn = kickerParts.length > 1 ? titleCase(kickerParts[0]) : '';
-    var kickerRest = kickerParts.length > 1 ? kickerParts.slice(1).join('·').trim() : kicker;
+    observeReveals(mount);
+  }
 
-    root.innerHTML =
-      '<header class="ex-head" data-reveal>' +
-        '<div>' +
-          '<p class="eyebrow">' +
-            (kickerEn ? '<span class="eyebrow__en">' + escapeHtml(kickerEn) + '</span>' : '') +
-            '<span>' + escapeHtml(kickerRest) + '</span>' +
-          '</p>' +
-          '<div class="ex-title-row">' +
-            '<h2 class="ex-title" id="exhibition-title">' + escapeHtml(ex.title) + '</h2>' +
-          '</div>' +
-          '<p class="ex-status"><span class="ex-status__dot" aria-hidden="true"></span>' + escapeHtml(ex.statusLabel) + '</p>' +
-          '<p class="ex-latin">' + escapeHtml(ex.titleLatin) + '</p>' +
-        '</div>' +
-        '<div class="ex-meta">' +
-          '<p class="ex-lead">' + escapeHtml(ex.lead) + '</p>' +
-          '<p class="ex-period">' + escapeHtml(ex.period) + '</p>' +
-        '</div>' +
-      '</header>' +
-      '<div class="ex-gallery" data-reveal>' + figures + '</div>' +
-      '<div class="ex-body" data-reveal>' +
-        '<div>' +
-          '<p class="ex-curation">' + escapeHtml(ex.curation) + '</p>' +
-          '<div class="ex-actions">' +
-            '<button class="btn btn--light" type="button" data-action="exhibition-collection">큐레이션 컬렉션 보기 <span aria-hidden="true">→</span></button>' +
-            '<a class="btn btn--underline" href="#disclosure">제휴 고지 보기 <span aria-hidden="true">→</span></a>' +
-          '</div>' +
-        '</div>' +
-        '<ul class="ex-notes">' + notes + '</ul>' +
+  /* ---------- Material & Care Matrix: 소재·관리 한눈 비교표 ---------- */
+  function renderMatrix() {
+    var root = $('#matrix-root');
+    if (!root) return;
+    var cols = state.data.materialMatrix || [];
+    if (!cols.length) {
+      root.innerHTML = '';
+      return;
+    }
+
+    var head =
+      '<tr>' +
+        '<td class="matrix__corner"><span class="matrix__corner-en">Compare</span><span>소재군</span></td>' +
+        cols
+          .map(function (col, i) {
+            return (
+              '<th scope="col" class="matrix__col-head" data-cat="' + escapeHtml(col.category) + '">' +
+                '<span class="matrix__col-no" aria-hidden="true">' + pad2(i + 1) + '</span>' +
+                '<span class="matrix__col-icon">' + iconSvg(col.icon || CATEGORY_ICONS[col.category] || 'gaiwan') + '</span>' +
+                '<span class="matrix__col-name">' + escapeHtml(col.name) + '</span>' +
+                '<span class="matrix__col-en" aria-hidden="true">' + escapeHtml(col.en || '') + '</span>' +
+              '</th>'
+            );
+          })
+          .join('') +
+      '</tr>';
+
+    var body = MATRIX_ROWS.map(function (row) {
+      return (
+        '<tr>' +
+          '<th scope="row" class="matrix__row-head">' + escapeHtml(row.label) + '</th>' +
+          cols
+            .map(function (col) {
+              return (
+                '<td class="matrix__cell matrix__cell--' + row.key + '">' +
+                  escapeHtml(col[row.key] || '') +
+                '</td>'
+              );
+            })
+            .join('') +
+        '</tr>'
+      );
+    }).join('');
+
+    var table =
+      '<div class="matrix__table-wrap">' +
+        '<table class="matrix__table">' +
+          '<caption class="sr-only">소재군별 어울리는 공간, 일상 세척·관리, 주의할 점, 오래 쓰는 팁, 잘 맞는 품목 비교표</caption>' +
+          '<thead>' + head + '</thead>' +
+          '<tbody>' + body + '</tbody>' +
+        '</table>' +
       '</div>';
 
+    var cards =
+      '<div class="matrix__cards">' +
+        cols
+          .map(function (col, i) {
+            var rows = MATRIX_ROWS.map(function (row) {
+              return (
+                '<div class="matrix-card__row matrix-card__row--' + row.key + '">' +
+                  '<dt>' + escapeHtml(row.label) + '</dt>' +
+                  '<dd>' + escapeHtml(col[row.key] || '') + '</dd>' +
+                '</div>'
+              );
+            }).join('');
+            return (
+              '<article class="matrix-card" data-reveal data-cat="' + escapeHtml(col.category) + '">' +
+                '<header class="matrix-card__head">' +
+                  '<span class="matrix-card__no" aria-hidden="true">' + pad2(i + 1) + '</span>' +
+                  '<span class="matrix-card__icon">' + iconSvg(col.icon || CATEGORY_ICONS[col.category] || 'gaiwan') + '</span>' +
+                  '<span class="matrix-card__titles">' +
+                    '<span class="matrix-card__name">' + escapeHtml(col.name) + '</span>' +
+                    '<span class="matrix-card__en" aria-hidden="true">' + escapeHtml(col.en || '') + '</span>' +
+                  '</span>' +
+                '</header>' +
+                '<dl class="matrix-card__rows">' + rows + '</dl>' +
+              '</article>'
+            );
+          })
+          .join('') +
+      '</div>';
+
+    root.innerHTML = table + cards;
     observeReveals(root);
+  }
+
+  /* ---------- FAQ: 고르기 전 체크 가이드 ---------- */
+  function renderFaq() {
+    var mount = $('#faq-list');
+    if (!mount) return;
+    var items = state.data.faq || [];
+    mount.innerHTML = items
+      .map(function (item) {
+        return (
+          '<article class="faq-card" data-reveal data-faq="' + escapeHtml(item.id) + '">' +
+            '<p class="faq-card__no">' + escapeHtml(item.no || 'Q') + '</p>' +
+            '<h3 class="faq-card__q">' + escapeHtml(item.question) + '</h3>' +
+            '<p class="faq-card__a">' + escapeHtml(item.answer) + '</p>' +
+          '</article>'
+        );
+      })
+      .join('');
+    observeReveals(mount);
   }
 
   /* ---------- Tabs ---------- */
@@ -481,9 +607,7 @@
               '<span class="link-status-list__value">' + row.active + ' / ' + row.total + '</span></li>'
             );
           })
-          .join('') +
-        '<li><span class="link-status-list__name">자체 브랜드(PB) · 문래도도</span>' +
-        '<span class="link-status-list__value link-status-list__value--soon">합류 예정</span></li>';
+          .join('');
     }
   }
 
@@ -666,7 +790,7 @@
       });
     }
 
-    var spyIds = ['collection', 'exhibition', 'guide'];
+    var spyIds = ['collection', 'picks', 'matrix', 'faq'];
     function updateActiveNav() {
       var y = window.scrollY + 150;
       var current = '';
@@ -675,8 +799,7 @@
         if (section && section.offsetTop <= y) current = id;
       });
       var disclosure = document.getElementById('disclosure');
-      var guide = document.getElementById('guide');
-      if (disclosure && guide && window.scrollY + 150 >= disclosure.offsetTop && window.scrollY + 150 < guide.offsetTop + guide.offsetHeight) {
+      if (disclosure) {
         var dTop = disclosure.getBoundingClientRect().top + window.scrollY;
         if (dTop <= window.scrollY + 150) current = 'disclosure';
       }
@@ -723,16 +846,17 @@
         return;
       }
 
-      var actionEl = target.closest ? target.closest('[data-action]') : null;
-      if (actionEl) {
-        var action = actionEl.getAttribute('data-action');
-        if (action === 'exhibition-collection') {
-          state.category = 'all';
+      var jumpBtn = target.closest ? target.closest('[data-jump-cat]') : null;
+      if (jumpBtn) {
+        var jumpCat = jumpBtn.getAttribute('data-jump-cat');
+        if (jumpCat) {
+          state.category = jumpCat;
           updateTabStates();
           renderGrid(true);
           var collection = document.getElementById('collection');
           if (collection) collection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
+        return;
       }
     });
 
@@ -751,9 +875,12 @@
     if (!data) return;
     state.data = data;
     applyBrand();
-    renderExhibition();
+    renderHeroVisual();
     renderTabs();
     renderGrid();
+    renderPicks();
+    renderMatrix();
+    renderFaq();
     renderLinkStatus();
     observeReveals(document);
   }
