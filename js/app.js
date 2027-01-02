@@ -95,6 +95,15 @@
     wood: 'woodtray'
   };
 
+  /* 상품 카테고리 → 소재·관리 비교표 열 매핑 (테이블웨어는 도자기·세라믹군) */
+  var MATERIAL_MAP = {
+    tea: 'glass',
+    ceramic: 'ceramic',
+    tableware: 'ceramic',
+    incense: 'incense',
+    wood: 'wood'
+  };
+
   /* 소재·관리 비교표 행 정의 */
   var MATRIX_ROWS = [
     { key: 'space', label: '어울리는 공간' },
@@ -165,6 +174,31 @@
       if (cats[i].id === id) return cats[i];
     }
     return { id: id, label: id, en: '' };
+  }
+
+  function materialInfo(categoryId) {
+    var cols = (state.data && state.data.materialMatrix) || [];
+    var want = MATERIAL_MAP[categoryId] || categoryId;
+    for (var i = 0; i < cols.length; i++) {
+      if (cols[i].id === want || cols[i].category === want) return cols[i];
+    }
+    return null;
+  }
+
+  /* 같은 질문(pickByNeed) 안에서 이 상품의 비교 상대를 찾는다 */
+  function pickContextFor(productId) {
+    var picks = (state.data && state.data.pickByNeed) || [];
+    for (var i = 0; i < picks.length; i++) {
+      var opts = picks[i].options || [];
+      var mine = null;
+      var sibling = null;
+      for (var j = 0; j < opts.length; j++) {
+        if (opts[j].productId === productId) mine = opts[j];
+        else if (!sibling) sibling = opts[j];
+      }
+      if (mine && sibling) return { pick: picks[i], mine: mine, sibling: sibling };
+    }
+    return null;
   }
 
   function partnersFor(product) {
@@ -424,6 +458,31 @@
     observeReveals(root);
   }
 
+  /* ---------- Pre-open Checklist: 링크 오픈 전 확인 체크리스트 ---------- */
+  function renderPrecheck() {
+    var mount = $('#precheck-list');
+    if (!mount) return;
+    var pre = state.data.precheck || {};
+    var steps = pre.steps || [];
+    mount.innerHTML = steps
+      .map(function (step) {
+        return (
+          '<article class="precheck-card" data-reveal>' +
+            '<p class="precheck-card__no" aria-hidden="true">' + escapeHtml(step.no) + '</p>' +
+            '<h3 class="precheck-card__title">' + escapeHtml(step.title) + '</h3>' +
+            '<p class="precheck-card__body">' + escapeHtml(step.body) + '</p>' +
+            (step.anchor
+              ? '<a class="precheck-card__link" href="' + escapeHtml(step.anchor) + '">' + escapeHtml(step.anchorLabel || '더 보기') + '</a>'
+              : '') +
+          '</article>'
+        );
+      })
+      .join('');
+    var note = $('#precheck-note');
+    if (note) note.textContent = pre.note || '';
+    observeReveals(mount);
+  }
+
   /* ---------- FAQ: 고르기 전 체크 가이드 ---------- */
   function renderFaq() {
     var mount = $('#faq-list');
@@ -492,6 +551,7 @@
   }
 
   function productCardMarkup(p, enterIndex) {
+    var ctx = pickContextFor(p.id);
     var tags = (p.tags || [])
       .map(function (t) {
         return '#' + escapeHtml(t);
@@ -512,6 +572,15 @@
           '<p class="product-card__verdict">' + escapeHtml(p.verdict || p.summary) + '</p>' +
           ((p.skipIf || []).length
             ? '<p class="product-card__skip"><strong>건너뛸 분</strong> ' + escapeHtml(p.skipIf.join(', ')) + '</p>'
+            : '') +
+          (ctx
+            ? '<p class="product-card__compare">' +
+                '<span class="product-card__compare-label">비교</span>' +
+                '<button type="button" class="compare-link" data-open="' + escapeHtml(ctx.sibling.productId) + '" aria-haspopup="dialog">' +
+                  escapeHtml(ctx.sibling.label) +
+                  ' <span aria-hidden="true">↔</span><span class="sr-only"> 상세 보기</span>' +
+                '</button>' +
+              '</p>'
             : '') +
           '<dl class="product-card__meta">' +
             '<div><dt>구매처</dt><dd>쿠팡 · G마켓</dd></div>' +
@@ -595,7 +664,8 @@
     if (note) {
       note.innerHTML =
         '※ 쿠팡과 G마켓 링크가 둘 다 확인된 품목부터 버튼이 열립니다. 현재 확인된 제휴 링크는 <strong>' +
-        totals.active + ' / ' + totals.total + '</strong>개입니다.';
+        totals.active + ' / ' + totals.total + '</strong>개입니다. ' +
+        '<a class="collection__note-link" href="#precheck">링크 오픈 전 확인 체크리스트 보기 →</a>';
     }
     var list = $('#link-status-list');
     if (list) {
@@ -609,6 +679,90 @@
           })
           .join('');
     }
+  }
+
+  /* ---------- 걱정 3개(objections) · 확인 체크리스트 · 비교 바로가기 ---------- */
+  function objectionsMarkup(product) {
+    var items = product.objections;
+    if (!Array.isArray(items) || !items.length) return '';
+    return (
+      '<section class="modal-objections" aria-label="사기 전에 망설이는 걱정 세 가지">' +
+        '<h3>사기 전에 망설이는 걱정 세 가지</h3>' +
+        '<p class="modal-objections__lead">직접 써 본 후기가 아니라, 구매 전에 확인하면 좋은 기준입니다.</p>' +
+        '<ol class="objection-list">' +
+          items.slice(0, 3).map(function (item, idx) {
+            return (
+              '<li class="objection">' +
+                '<p class="objection__meta">' +
+                  '<span class="objection__no" aria-hidden="true">' + pad2(idx + 1) + '</span>' +
+                  '<span class="objection__topic">' + escapeHtml(item.topic || '') + '</span>' +
+                '</p>' +
+                '<p class="objection__worry">' + escapeHtml(item.worry) + '</p>' +
+                '<p class="objection__check"><span class="objection__check-label">확인 기준</span>' + escapeHtml(item.check) + '</p>' +
+              '</li>'
+            );
+          }).join('') +
+        '</ol>' +
+      '</section>'
+    );
+  }
+
+  function checklistMarkup(product) {
+    var pre = (state.data && state.data.precheck) || {};
+    var steps = pre.steps || [];
+    if (!steps.length) return '';
+    var ready = isReady(product);
+    var title = ready ? '구매 전 확인 체크리스트' : '링크 오픈 전 확인 체크리스트';
+    return (
+      '<div class="modal-checklist" role="note" aria-label="' + title + '">' +
+        '<p class="modal-checklist__title">' + title + '</p>' +
+        '<ol class="modal-checklist__list">' +
+          steps.map(function (step) {
+            return (
+              '<li><span class="modal-checklist__no" aria-hidden="true">' + escapeHtml(step.no) + '</span>' +
+                '<span>' + escapeHtml(step.short) + '</span></li>'
+            );
+          }).join('') +
+        '</ol>' +
+      '</div>'
+    );
+  }
+
+  function compareShortcutsMarkup(product) {
+    var ctx = pickContextFor(product.id);
+    var mat = materialInfo(product.category);
+    var cards = '';
+    if (ctx) {
+      cards +=
+        '<button type="button" class="compare-card" data-open="' + escapeHtml(ctx.sibling.productId) + '" aria-haspopup="dialog">' +
+          '<span class="compare-card__label">같은 질문의 다른 보기</span>' +
+          '<span class="compare-card__name">' + escapeHtml(ctx.sibling.label) + '</span>' +
+          '<span class="compare-card__note">' + escapeHtml(ctx.sibling.when) + '</span>' +
+          '<span class="compare-card__arrow" aria-hidden="true">→</span>' +
+        '</button>';
+    }
+    if (mat) {
+      cards +=
+        '<a class="compare-card" href="#matrix" data-modal-jump="#matrix">' +
+          '<span class="compare-card__label">소재·관리 비교표</span>' +
+          '<span class="compare-card__name">' + escapeHtml(mat.name) + ' 관리법 보기</span>' +
+          '<span class="compare-card__note">어울리는 공간 · 세척 · 주의할 점 · 오래 쓰는 팁</span>' +
+          '<span class="compare-card__arrow" aria-hidden="true">→</span>' +
+        '</a>';
+    }
+    cards +=
+      '<a class="compare-card" href="#picks" data-modal-jump="#picks">' +
+        '<span class="compare-card__label">질문으로 고르기</span>' +
+        '<span class="compare-card__name">' + escapeHtml(ctx ? ctx.pick.question : '상황에 맞는 쪽 다시 고르기') + '</span>' +
+        '<span class="compare-card__note">보기마다 좋은 점과 아쉬운 점을 나란히</span>' +
+        '<span class="compare-card__arrow" aria-hidden="true">→</span>' +
+      '</a>';
+    return (
+      '<div class="modal-compare">' +
+        '<h3>비교 바로가기</h3>' +
+        '<div class="modal-compare__grid">' + cards + '</div>' +
+      '</div>'
+    );
   }
 
   /* ---------- Modal ---------- */
@@ -676,17 +830,20 @@
         '<div class="modal-story">' + storyHtml + '</div>' +
         (tagsHtml ? '<div class="modal-tags">' + tagsHtml + '</div>' : '') +
         '<dl class="modal-specs">' + specsHtml + '</dl>' +
+        objectionsMarkup(product) +
         '<div class="modal-partners">' +
           '<h3>제휴 가격 비교</h3>' +
           '<p class="modal-partners__lead">' + (isReady(product)
             ? '버튼을 누르면 각 판매처의 실시간 가격과 배송 조건을 확인할 수 있습니다.'
-            : '두 판매처 링크가 모두 확인되면 버튼이 열립니다.') + '</p>' +
+            : '쿠팡과 G마켓 링크가 모두 확인되면 버튼이 열려 바로 판매처로 이동합니다. 그 전에는 아래 체크리스트로 구매 조건을 미리 점검해 두세요.') + '</p>' +
+          checklistMarkup(product) +
           '<div class="partner-compare partner-compare--modal" role="group" aria-label="제휴 가격 비교">' +
             partnerButtonsMarkup(product) +
           '</div>' +
           '<p class="modal-partners__note">' + escapeHtml(PRICE_NOTICE) + '</p>' +
           '<p class="modal-partners__disclosure">' + escapeHtml((state.data.brand && state.data.brand.disclosure) || '') + '</p>' +
         '</div>' +
+        compareShortcutsMarkup(product) +
       '</div>'
     );
   }
@@ -842,6 +999,20 @@
         return;
       }
 
+      var jumpEl = target.closest ? target.closest('[data-modal-jump]') : null;
+      if (jumpEl) {
+        event.preventDefault();
+        var jumpSel = jumpEl.getAttribute('data-modal-jump');
+        var jumpTarget = jumpSel ? document.querySelector(jumpSel) : null;
+        closeModal();
+        if (jumpTarget) {
+          setTimeout(function () {
+            jumpTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 210);
+        }
+        return;
+      }
+
       var closeEl = target.closest ? target.closest('[data-modal-close]') : null;
       if (closeEl) {
         closeModal();
@@ -892,6 +1063,7 @@
     renderTabs();
     renderGrid();
     renderPicks();
+    renderPrecheck();
     renderMatrix();
     renderFaq();
     renderLinkStatus();
