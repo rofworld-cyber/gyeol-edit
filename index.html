@@ -52,6 +52,7 @@
       <nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
         <a class="nav-link" href="#picks" data-nav="picks">질문으로 고르기</a>
         <a class="nav-link" href="#collection" data-nav="collection">큐레이션</a>
+        <a class="nav-link" href="#starter-guide" data-nav="starter-guide">입문 가이드</a>
         <a class="nav-link" href="#matrix" data-nav="matrix">소재·관리</a>
         <a class="nav-link" href="#faq" data-nav="faq">FAQ</a>
         <a class="nav-link nav-link--cta" href="#disclosure" data-nav="disclosure">제휴 고지</a>
@@ -78,6 +79,7 @@
           <div class="hero__actions">
             <a class="btn btn--primary" href="#picks">질문으로 고르기 <span aria-hidden="true">→</span></a>
             <a class="btn btn--ghost" href="#collection">열 가지 모두 보기</a>
+            <a class="hero__text-link" href="#starter-guide">처음이라면 입문 3단계 <span aria-hidden="true">→</span></a>
           </div>
           <ul class="hero__meta" aria-label="편집숍 요약">
             <li><span>큐레이션</span>리빙·공예 10선</li>
@@ -119,6 +121,34 @@
           <noscript>
             <p class="picks__fallback">상황별 추천을 보려면 JavaScript를 켜 주세요.</p>
           </noscript>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Starter Guide (입문 3단계 + 수공예 편차 안내) ============ -->
+    <section class="starter-guide" id="starter-guide" aria-labelledby="starter-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="eyebrow eyebrow--ink"><span class="eyebrow__en" id="starter-eyebrow-en">Starter Guide</span><span id="starter-eyebrow">처음이라면</span></p>
+          <div class="section-head__row">
+            <h2 class="section-title" id="starter-title">처음 고르는 결,<br>세 단계면 충분합니다</h2>
+            <p class="section-desc" id="starter-desc">
+              작은 것 하나로 유약과 손에 닿는 느낌을 먼저 확인하고, 자주 쓰는 쪽으로 넓혀 가는 순서를 권합니다.
+              각 단계의 품목을 누르면 상세 정보가 열립니다.
+            </p>
+          </div>
+        </header>
+        <div class="starter-guide__layout">
+          <ol class="starter-steps" id="starter-steps">
+            <noscript>
+              <p class="starter-guide__fallback">입문 3단계를 보려면 JavaScript를 켜 주세요.</p>
+            </noscript>
+          </ol>
+          <aside class="craft-note" id="craft-note" aria-labelledby="craft-note-title">
+            <noscript>
+              <p class="starter-guide__fallback">수공예 편차 안내를 보려면 JavaScript를 켜 주세요.</p>
+            </noscript>
+          </aside>
         </div>
       </div>
     </section>
@@ -201,6 +231,41 @@
         <p class="matrix__note">
           ※ 사용 가능 범위(식기세척기·전자레인지·내열 등)는 제품마다 다르므로 판매처 상세 표기를 기준으로 확인해 주세요.
         </p>
+
+        <!-- 흙·소성 비교: 도자기·자기·석기·백자 -->
+        <div class="clay-matrix" id="clay-matrix" aria-labelledby="clay-title">
+          <header class="matrix__sub-head" data-reveal>
+            <p class="eyebrow"><span class="eyebrow__en">Clay &amp; Firing</span>흙과 소성</p>
+            <h3 class="matrix__sub-title" id="clay-title">도자기·자기·석기·백자, 무엇이 다른가요</h3>
+            <p class="matrix__sub-desc" id="clay-desc">
+              이름이 비슷해도 흙의 종류와 굽는 온도에 따라 강도·흡수율·무게·쓰임이 달라집니다.
+              고르는 기준으로만 보고, 실제 성질은 판매처 표기를 확인하세요.
+            </p>
+          </header>
+          <div id="clay-matrix-root">
+            <noscript>
+              <p class="matrix__fallback">흙·소성 비교표를 보려면 JavaScript를 켜 주세요.</p>
+            </noscript>
+          </div>
+          <p class="matrix__note" id="clay-note"></p>
+        </div>
+
+        <!-- 관리 원칙 네 가지 -->
+        <div class="care-principles" id="care-principles" aria-labelledby="care-title">
+          <header class="matrix__sub-head" data-reveal>
+            <p class="eyebrow"><span class="eyebrow__en">Care in Four</span>관리 원칙</p>
+            <h3 class="matrix__sub-title" id="care-title">오래 쓰는 그릇, 관리 네 가지</h3>
+            <p class="matrix__sub-desc" id="care-desc">
+              소재가 달라도 매일 지키면 좋은 원칙은 같습니다. 어려운 도구 없이 부엌에 있는 것으로 충분합니다.
+            </p>
+          </header>
+          <div class="care-grid" id="care-grid">
+            <noscript>
+              <p class="matrix__fallback">관리 원칙을 보려면 JavaScript를 켜 주세요.</p>
+            </noscript>
+          </div>
+          <p class="matrix__reference" id="care-reference"></p>
+        </div>
       </div>
     </section>
 
@@ -311,6 +376,7 @@
         <a href="#collection">큐레이션</a>
         <a href="#precheck">확인 체크리스트</a>
         <a href="#picks">질문으로 고르기</a>
+        <a href="#starter-guide">입문 가이드</a>
         <a href="#matrix">소재·관리</a>
         <a href="#faq">FAQ</a>
         <a href="#guide">편집 기준</a>
@@ -323,12 +389,26 @@
     </div>
   </footer>
 
+  <!-- ============ Category filter (mobile bottom bar) ============ -->
+  <nav class="mobile-filter" id="mobile-filter" aria-label="카테고리 빠른 필터">
+    <div class="mobile-filter__inner" id="mobile-filter-tabs"></div>
+  </nav>
+
   <!-- ============ Product Detail Modal ============ -->
   <div class="modal" id="product-modal" hidden>
     <div class="modal__backdrop" data-modal-close></div>
     <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
       <button class="modal__close" type="button" data-modal-close aria-label="상세 창 닫기">×</button>
       <div class="modal__content" id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ============ Quick Compare Modal (추천 1 + 대안 2) ============ -->
+  <div class="modal modal--compare" id="compare-modal" hidden>
+    <div class="modal__backdrop" data-compare-close></div>
+    <div class="modal__dialog modal__dialog--compare" role="dialog" aria-modal="true" aria-labelledby="compare-title" tabindex="-1">
+      <button class="modal__close" type="button" data-compare-close aria-label="빠른 비교 창 닫기">×</button>
+      <div class="modal__content compare-content" id="compare-content"></div>
     </div>
   </div>
 

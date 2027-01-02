@@ -83,7 +83,35 @@
       '<circle cx="52" cy="62" r="20"/>' +
       '<path d="M37 55c9 4 21 4 30 0"/>' +
       '<path d="M34 63c11 3 25 3 36 0"/>' +
-      '<path d="M37 71c9-4 21-4 30 0"/>'
+      '<path d="M37 71c9-4 21-4 30 0"/>',
+    dishwasher:
+      '<rect x="26" y="20" width="68" height="80" rx="7"/>' +
+      '<path d="M26 38h68"/>' +
+      '<circle cx="38" cy="29" r="2.2" fill="currentColor" stroke="none"/>' +
+      '<circle cx="47" cy="29" r="2.2" fill="currentColor" stroke="none"/>' +
+      '<circle cx="60" cy="66" r="21"/>' +
+      '<path d="M52 56c2 3 2 6 0 9"/>' +
+      '<path d="M60 53c2 4 2 8 0 12"/>' +
+      '<path d="M68 56c2 3 2 6 0 9"/>' +
+      '<path d="M44 98h32"/>',
+    microwave:
+      '<rect x="18" y="34" width="84" height="52" rx="7"/>' +
+      '<rect x="28" y="44" width="46" height="32" rx="3"/>' +
+      '<path d="M44 52c-4 5 4 9 0 14"/>' +
+      '<path d="M56 52c-4 5 4 9 0 14"/>' +
+      '<circle cx="86" cy="50" r="2.4" fill="currentColor" stroke="none"/>' +
+      '<circle cx="86" cy="61" r="2.4" fill="currentColor" stroke="none"/>' +
+      '<path d="M26 86h68" opacity=".5"/>' +
+      '<path d="M36 86v4M52 86v4M68 86v4M84 86v4" opacity=".5"/>',
+    oven:
+      '<path d="M62 24c8 14 20 22 20 38 0 13-9 24-22 24S38 75 38 62c0-9 4-15 10-21 1 8 3 11 7 13-1-11 3-21 7-30z"/>' +
+      '<path d="M60 86c-6 0-11-4-11-10 0-5 3-8 6-11 1 4 2 5 4 6 0-4 1-7 3-10 2 5 9 9 9 15 0 6-5 10-11 10z" opacity=".45"/>' +
+      '<path d="M30 104h60" opacity=".5"/>',
+    food:
+      '<path d="M30 84c0-30 22-52 58-54 2 36-18 60-48 60-4 0-8-1-10-6z"/>' +
+      '<path d="M34 82c12-16 24-26 42-34"/>' +
+      '<path d="M44 72c2-8 6-14 12-18"/>' +
+      '<path d="M64 62c1-6 4-11 9-14" opacity=".55"/>'
   };
 
   /* 카테고리 대표 도판 아이콘 매핑 (히어로 도판 콜라주·소재 관리표용) */
@@ -118,6 +146,7 @@
     category: 'all',
     sort: 'recommended',
     modalProductId: null,
+    compareGroupId: null,
     lastFocused: null
   };
 
@@ -153,6 +182,19 @@
   function pad2(num) {
     var n = String(num == null ? '' : num);
     return n.length < 2 ? ('0' + n) : n;
+  }
+
+  function safeTone(value) {
+    var v = String(value == null ? '' : value).trim();
+    return /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : '#d9cfbf';
+  }
+
+  function findProduct(productId) {
+    var list = (state.data && state.data.products) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === productId) return list[i];
+    }
+    return null;
   }
 
   function safeUrl(url) {
@@ -502,6 +544,269 @@
     observeReveals(mount);
   }
 
+  /* ---------- 1) 신뢰 스펙 배지 (Fable Home 벤치마크) ---------- */
+  function trustBadgesMarkup(product, extraClass) {
+    var defs = (state.data && state.data.trustBadges) || {};
+    var items = defs.items || [];
+    var values = (product && product.trust) || {};
+    if (!items.length) return '';
+    var pendingValue = defs.pendingValue || '상세 확인';
+    var naValue = defs.naValue || '해당 없음';
+    var cells = items
+      .map(function (item) {
+        var value = values[item.key] || pendingValue;
+        var tone = value === naValue ? 'na' : (value === pendingValue ? 'check' : 'ok');
+        return (
+          '<div class="trust-badge trust-badge--' + tone + '" role="listitem"' +
+            ' aria-label="' + escapeHtml((item.label || '') + ': ' + value) + '"' +
+            ' title="' + escapeHtml((item.label || '') + ' — ' + (item.desc || '')) + '">' +
+            '<span class="trust-badge__icon" aria-hidden="true">' + iconSvg(item.icon) + '</span>' +
+            '<span class="trust-badge__label" aria-hidden="true">' + escapeHtml(item.short || item.label || '') + '</span>' +
+            '<span class="trust-badge__value" aria-hidden="true">' + escapeHtml(value) + '</span>' +
+          '</div>'
+        );
+      })
+      .join('');
+    return (
+      '<div class="trust-badges' + (extraClass ? ' ' + extraClass : '') + '" role="list" aria-label="사용 전 확인 배지">' +
+        cells +
+      '</div>'
+    );
+  }
+
+  /* ---------- 4) 유약·소재 톤 스와치 (East Fork Pottery 벤치마크) ---------- */
+  function swatchMarkup(product, extraClass) {
+    var list = (product && product.swatches) || [];
+    if (!list.length) return '';
+    var pid = escapeHtml(product.id);
+    var first = list[0];
+    var buttons = list
+      .map(function (s, i) {
+        return (
+          '<button type="button" class="swatch__btn' + (i === 0 ? ' is-active' : '') + '"' +
+            ' data-swatch-btn="' + pid + '" data-swatch-id="' + escapeHtml(s.id) + '"' +
+            ' aria-pressed="' + (i === 0 ? 'true' : 'false') + '"' +
+            ' aria-label="' + escapeHtml(s.label) + '" title="' + escapeHtml(s.label) + '">' +
+            '<span class="swatch__chip" style="--chip:' + escapeHtml(safeTone(s.tone)) + '" aria-hidden="true"></span>' +
+          '</button>'
+        );
+      })
+      .join('');
+    return (
+      '<div class="swatch' + (extraClass ? ' ' + extraClass : '') + '" data-swatch-root="' + pid + '">' +
+        '<div class="swatch__head">' +
+          '<span class="swatch__kicker">소재·유약</span>' +
+          '<span class="swatch__name" data-swatch-name="' + pid + '">' + escapeHtml(first.label) + '</span>' +
+          '<div class="swatch__buttons" role="group" aria-label="소재·유약 톤 보기">' + buttons + '</div>' +
+        '</div>' +
+        '<p class="swatch__desc" data-swatch-desc="' + pid + '">' + escapeHtml(first.desc) + '</p>' +
+      '</div>'
+    );
+  }
+
+  /* ---------- 2) 입문 가이드 3단계 + 수공예 편차 안내 (Astier de Villatte 벤치마크) ---------- */
+  function renderStarterGuide() {
+    var guide = (state.data && state.data.starterGuide) || {};
+    var setText = function (selector, value) {
+      var el = $(selector);
+      if (el && value) el.textContent = value;
+    };
+    var titleEl = $('#starter-title');
+    if (titleEl && guide.title) titleEl.innerHTML = escapeHtml(guide.title).replace(/\n/g, '<br>');
+    setText('#starter-eyebrow-en', guide.eyebrowEn);
+    setText('#starter-eyebrow', guide.eyebrow);
+    setText('#starter-desc', guide.desc);
+
+    var mount = $('#starter-steps');
+    if (mount) {
+      mount.innerHTML = (guide.steps || [])
+        .map(function (step) {
+          var links = (step.products || [])
+            .map(function (pr) {
+              return (
+                '<button type="button" class="starter-step__product" data-open="' + escapeHtml(pr.id) + '" aria-haspopup="dialog">' +
+                  '<span>' + escapeHtml(pr.label) + '</span>' +
+                  '<span class="starter-step__arrow" aria-hidden="true">→</span>' +
+                  '<span class="sr-only"> 상세 보기</span>' +
+                '</button>'
+              );
+            })
+            .join('');
+          return (
+            '<li class="starter-step" data-reveal>' +
+              '<p class="starter-step__no">' +
+                '<span class="starter-step__step">' + escapeHtml(step.no) + '</span>' +
+                '<span class="starter-step__stage">' + escapeHtml(step.stage) + '</span>' +
+              '</p>' +
+              '<h3 class="starter-step__title">' + escapeHtml(step.title) + '</h3>' +
+              '<p class="starter-step__when">' + escapeHtml(step.when) + '</p>' +
+              '<p class="starter-step__body">' + escapeHtml(step.body) + '</p>' +
+              '<p class="starter-step__check"><strong>확인</strong> ' + escapeHtml(step.check) + '</p>' +
+              (links ? '<div class="starter-step__products">' + links + '</div>' : '') +
+            '</li>'
+          );
+        })
+        .join('');
+      observeReveals(mount);
+    }
+
+    var noteMount = $('#craft-note');
+    var note = guide.craftNote;
+    if (noteMount && note) {
+      var bullets = (note.bullets || [])
+        .map(function (b) {
+          return '<li>' + escapeHtml(b) + '</li>';
+        })
+        .join('');
+      noteMount.innerHTML =
+        '<p class="craft-note__eyebrow"><span class="craft-note__en">' + escapeHtml(note.eyebrowEn || '') + '</span>' +
+          escapeHtml(note.eyebrow || '') + '</p>' +
+        '<h3 class="craft-note__title" id="craft-note-title">' + escapeHtml(note.title) + '</h3>' +
+        (note.body || [])
+          .map(function (p) {
+            return '<p class="craft-note__body">' + escapeHtml(p) + '</p>';
+          })
+          .join('') +
+        (bullets ? '<ul class="craft-note__list">' + bullets + '</ul>' : '') +
+        (note.note ? '<p class="craft-note__foot">' + escapeHtml(note.note) + '</p>' : '');
+    }
+  }
+
+  /* ---------- 3) 흙·소성 비교 (도자기·자기·석기·백자) ---------- */
+  function renderClayMatrix() {
+    var root = $('#clay-matrix-root');
+    if (!root) return;
+    var clay = (state.data && state.data.clayMatrix) || {};
+    var cols = clay.columns || [];
+    var rows = clay.rows || [];
+    if (!cols.length || !rows.length) return;
+
+    var setText = function (selector, value) {
+      var el = $(selector);
+      if (el && value) el.textContent = value;
+    };
+    setText('#clay-title', clay.title);
+    setText('#clay-desc', clay.desc);
+    var noteEl = $('#clay-note');
+    if (noteEl) noteEl.textContent = clay.note ? '※ ' + clay.note : '';
+
+    var head =
+      '<tr>' +
+        '<td class="matrix__corner"><span class="matrix__corner-en">Clay</span><span>흙의 종류</span></td>' +
+        cols
+          .map(function (col, i) {
+            return (
+              '<th scope="col" class="matrix__col-head clay-col">' +
+                '<span class="matrix__col-no" aria-hidden="true">' + pad2(i + 1) + '</span>' +
+                '<span class="clay-chip" style="--chip:' + escapeHtml(safeTone(col.tone)) + '" aria-hidden="true"></span>' +
+                '<span class="matrix__col-name">' + escapeHtml(col.name) + '</span>' +
+                '<span class="matrix__col-en" aria-hidden="true">' + escapeHtml(col.en || '') + '</span>' +
+              '</th>'
+            );
+          })
+          .join('') +
+      '</tr>';
+
+    var body = rows
+      .map(function (row) {
+        return (
+          '<tr>' +
+            '<th scope="row" class="matrix__row-head">' + escapeHtml(row.label) + '</th>' +
+            cols
+              .map(function (col) {
+                return '<td class="matrix__cell">' + escapeHtml(col[row.key] || '') + '</td>';
+              })
+              .join('') +
+          '</tr>'
+        );
+      })
+      .join('');
+
+    var table =
+      '<div class="matrix__table-wrap">' +
+        '<table class="matrix__table">' +
+          '<caption class="sr-only">흙의 종류별 강도, 흡수율, 무게·두께, 어울리는 용도, 관리 포인트 비교표</caption>' +
+          '<thead>' + head + '</thead>' +
+          '<tbody>' + body + '</tbody>' +
+        '</table>' +
+      '</div>';
+
+    var cards =
+      '<div class="matrix__cards">' +
+        cols
+          .map(function (col, i) {
+            var dl = rows
+              .map(function (row) {
+                return (
+                  '<div class="matrix-card__row">' +
+                    '<dt>' + escapeHtml(row.label) + '</dt>' +
+                    '<dd>' + escapeHtml(col[row.key] || '') + '</dd>' +
+                  '</div>'
+                );
+              })
+              .join('');
+            return (
+              '<article class="matrix-card" data-reveal>' +
+                '<header class="matrix-card__head">' +
+                  '<span class="matrix-card__no" aria-hidden="true">' + pad2(i + 1) + '</span>' +
+                  '<span class="clay-chip clay-chip--card" style="--chip:' + escapeHtml(safeTone(col.tone)) + '" aria-hidden="true"></span>' +
+                  '<span class="matrix-card__titles">' +
+                    '<span class="matrix-card__name">' + escapeHtml(col.name) + '</span>' +
+                    '<span class="matrix-card__en" aria-hidden="true">' + escapeHtml(col.en || '') + '</span>' +
+                  '</span>' +
+                '</header>' +
+                '<dl class="matrix-card__rows">' + dl + '</dl>' +
+              '</article>'
+            );
+          })
+          .join('') +
+      '</div>';
+
+    root.innerHTML = table + cards;
+    observeReveals(root);
+  }
+
+  /* ---------- 3) 관리 원칙 네 가지 + 참고 글 ---------- */
+  function renderCarePrinciples() {
+    var wrap = (state.data && state.data.carePrinciples) || {};
+    var setText = function (selector, value) {
+      var el = $(selector);
+      if (el && value) el.textContent = value;
+    };
+    setText('#care-title', wrap.title);
+    setText('#care-desc', wrap.desc);
+
+    var mount = $('#care-grid');
+    if (mount) {
+      mount.innerHTML = (wrap.items || [])
+        .map(function (item) {
+          return (
+            '<article class="care-card" data-reveal>' +
+              '<p class="care-card__head">' +
+                '<span class="care-card__no" aria-hidden="true">' + escapeHtml(item.no) + '</span>' +
+                '<span class="care-card__en">' + escapeHtml(item.en || '') + '</span>' +
+              '</p>' +
+              '<h3 class="care-card__title">' + escapeHtml(item.title) + '</h3>' +
+              '<p class="care-card__body">' + escapeHtml(item.body) + '</p>' +
+            '</article>'
+          );
+        })
+        .join('');
+      observeReveals(mount);
+    }
+
+    var ref = wrap.reference;
+    var refMount = $('#care-reference');
+    if (refMount && ref && /^https:\/\/urpapa\.tistory\.com\//.test(ref.url || '')) {
+      refMount.innerHTML =
+        '<span class="matrix__reference-label">' + escapeHtml(ref.label || '참고 글') + '</span>' +
+        '<a class="matrix__reference-link" href="' + escapeHtml(ref.url) + '" target="_blank" rel="noopener noreferrer">' +
+          escapeHtml(ref.title) + ' <span aria-hidden="true">↗</span>' +
+        '</a>' +
+        '<span class="matrix__reference-desc">' + escapeHtml(ref.desc || '') + '</span>';
+    }
+  }
+
   /* ---------- Tabs ---------- */
   function countForCategory(catId) {
     var products = state.data.products || [];
@@ -530,9 +835,50 @@
   }
 
   function updateTabStates() {
-    $all('#category-tabs .filter-tab').forEach(function (btn) {
-      btn.setAttribute('aria-pressed', btn.getAttribute('data-category') === state.category ? 'true' : 'false');
+    $all('#category-tabs .filter-tab, #mobile-filter-tabs .mobile-filter__btn').forEach(function (btn) {
+      var pressed = btn.getAttribute('data-category') === state.category;
+      btn.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      btn.classList.toggle('is-active', pressed);
     });
+  }
+
+  /* 모바일 하단 고정 필터 바 (Heath Ceramics 벤치마크): 상단 탭과 같은 상태를 공유한다 */
+  function renderMobileFilter() {
+    var mount = $('#mobile-filter-tabs');
+    if (!mount) return;
+    var cats = state.data.categories || [];
+    mount.innerHTML = cats
+      .map(function (cat) {
+        var pressed = cat.id === state.category;
+        return (
+          '<button type="button" class="mobile-filter__btn' + (pressed ? ' is-active' : '') + '" data-category="' + escapeHtml(cat.id) + '"' +
+          ' aria-pressed="' + (pressed ? 'true' : 'false') + '">' +
+          escapeHtml(cat.label) +
+          '<span class="mobile-filter__count">' + countForCategory(cat.id) + '</span>' +
+          '</button>'
+        );
+      })
+      .join('');
+  }
+
+  function scrollToCollection() {
+    var collection = document.getElementById('collection');
+    if (!collection) return;
+    var rect = collection.getBoundingClientRect();
+    if (rect.top < 0 || rect.top > window.innerHeight * 0.55) {
+      collection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function setCategory(catId, opts) {
+    if (!catId) return;
+    var changed = catId !== state.category;
+    if (changed) {
+      state.category = catId;
+      updateTabStates();
+      renderGrid(true);
+    }
+    if (opts && opts.scroll) scrollToCollection();
   }
 
   /* ---------- Product cards ---------- */
@@ -552,6 +898,7 @@
 
   function productCardMarkup(p, enterIndex) {
     var ctx = pickContextFor(p.id);
+    var cmpGroup = compareGroupFor(p.id);
     var tags = (p.tags || [])
       .map(function (t) {
         return '#' + escapeHtml(t);
@@ -573,6 +920,8 @@
           ((p.skipIf || []).length
             ? '<p class="product-card__skip"><strong>건너뛸 분</strong> ' + escapeHtml(p.skipIf.join(', ')) + '</p>'
             : '') +
+          trustBadgesMarkup(p, 'trust-badges--card') +
+          swatchMarkup(p, 'swatch--card') +
           (ctx
             ? '<p class="product-card__compare">' +
                 '<span class="product-card__compare-label">비교</span>' +
@@ -591,7 +940,12 @@
               partnerButtonsMarkup(p) +
             '</div>' +
             '<div class="product-card__actions-row">' +
-              '<button class="btn--detail" type="button" data-open="' + escapeHtml(p.id) + '" aria-haspopup="dialog">상세 보기</button>' +
+              '<div class="product-card__cta">' +
+                '<button class="btn--detail" type="button" data-open="' + escapeHtml(p.id) + '" aria-haspopup="dialog">상세 보기</button>' +
+                (cmpGroup
+                  ? '<button class="btn--compare" type="button" data-compare-open="' + escapeHtml(cmpGroup.id) + '" aria-haspopup="dialog">빠른 비교</button>'
+                  : '') +
+              '</div>' +
               '<span class="product-card__hint">실사진·가격은 판매처에서</span>' +
             '</div>' +
           '</div>' +
@@ -731,7 +1085,17 @@
   function compareShortcutsMarkup(product) {
     var ctx = pickContextFor(product.id);
     var mat = materialInfo(product.category);
+    var group = compareGroupFor(product.id);
     var cards = '';
+    if (group) {
+      cards +=
+        '<button type="button" class="compare-card compare-card--trio" data-compare-open="' + escapeHtml(group.id) + '" aria-haspopup="dialog">' +
+          '<span class="compare-card__label">빠른 비교 · 추천 1 + 대안 2</span>' +
+          '<span class="compare-card__name">' + escapeHtml(group.question) + '</span>' +
+          '<span class="compare-card__note">스펙·관리·주의점을 한 화면에서 나란히</span>' +
+          '<span class="compare-card__arrow" aria-hidden="true">→</span>' +
+        '</button>';
+    }
     if (ctx) {
       cards +=
         '<button type="button" class="compare-card" data-open="' + escapeHtml(ctx.sibling.productId) + '" aria-haspopup="dialog">' +
@@ -763,6 +1127,221 @@
         '<div class="modal-compare__grid">' + cards + '</div>' +
       '</div>'
     );
+  }
+
+  /* ---------- 4) 빠른 비교 모달: 추천 1 + 대안 2 (East Fork Pottery 벤치마크) ---------- */
+  function compareGroupFor(productId) {
+    var groups = (state.data && state.data.quickCompare && state.data.quickCompare.groups) || [];
+    var i, j;
+    for (i = 0; i < groups.length; i++) {
+      if (groups[i].pick && groups[i].pick.productId === productId) return groups[i];
+    }
+    for (i = 0; i < groups.length; i++) {
+      var alts = groups[i].alternatives || [];
+      for (j = 0; j < alts.length; j++) {
+        if (alts[j].productId === productId) return groups[i];
+      }
+    }
+    return groups[0] || null;
+  }
+
+  function compareRowDefs(entry) {
+    var p = entry.product;
+    var mat = materialInfo(p.category);
+    var li = function (text) { return '<li>' + escapeHtml(text) + '</li>'; };
+    var forWhom = (p.forWhom || []).slice(0, 2).map(li).join('');
+    var skip = (p.skipIf || []).slice(0, 2).map(li).join('');
+    var specs = (p.specs || [])
+      .filter(function (s) { return s.label === '소재' || s.label === '식품용 표시' || s.label === '카테고리'; })
+      .map(function (s) {
+        return '<li><span>' + escapeHtml(s.label) + '</span> ' + escapeHtml(s.value) + '</li>';
+      })
+      .join('');
+    return [
+      { key: 'reason', label: '고른 이유', html: '<p class="compare-cell__text">' + escapeHtml(entry.reason || '') + '</p>' },
+      { key: 'verdict', label: '한 줄 결론', html: '<p class="compare-cell__verdict">' + escapeHtml(p.verdict || '') + '</p>' },
+      { key: 'for', label: '이런 분께', html: '<ul class="compare-cell__list compare-cell__list--yes">' + forWhom + '</ul>' },
+      { key: 'skip', label: '건너뛸 분', html: '<ul class="compare-cell__list compare-cell__list--skip">' + skip + '</ul>' },
+      { key: 'trust', label: '사용 전 확인', html: trustBadgesMarkup(p, 'trust-badges--compact') },
+      { key: 'specs', label: '소재·스펙', html: '<ul class="compare-specs">' + specs + '</ul>' },
+      { key: 'care', label: '관리', html: '<p class="compare-cell__text">' + escapeHtml(mat ? mat.care : '상품 상세 확인') + '</p>' },
+      { key: 'caution', label: '주의할 점', html: '<p class="compare-cell__text compare-cell__text--caution">' + escapeHtml(mat ? mat.caution : '상품 상세 확인') + '</p>' },
+      { key: 'buy', label: '제휴 판매처', html: '<div class="partner-compare partner-compare--compare" role="group" aria-label="제휴 가격 비교">' + partnerButtonsMarkup(p) + '</div>' +
+        '<button type="button" class="btn--detail compare__detail-btn" data-open="' + escapeHtml(p.id) + '" aria-haspopup="dialog">상세 보기</button>' }
+    ];
+  }
+
+  function buildCompareContent(group) {
+    var qc = (state.data && state.data.quickCompare) || {};
+    var entries = [];
+    if (group.pick) {
+      var pickProduct = findProduct(group.pick.productId);
+      if (pickProduct) entries.push({ product: pickProduct, role: '추천', roleKey: 'pick', reason: group.pick.reason });
+    }
+    (group.alternatives || []).forEach(function (alt) {
+      var altProduct = findProduct(alt.productId);
+      if (altProduct) entries.push({ product: altProduct, role: '대안', roleKey: 'alt', reason: alt.reason });
+    });
+    if (!entries.length) return '';
+
+    var defs = entries.map(function (entry) { return compareRowDefs(entry); });
+    var labels = defs[0].map(function (row) { return row.label; });
+
+    var heads = entries.map(function (entry) {
+      return (
+        '<th scope="col" class="compare__col-head compare__col-head--' + entry.roleKey + '">' +
+          '<span class="compare__role">' + escapeHtml(entry.role) + '</span>' +
+          '<button type="button" class="compare__name" data-open="' + escapeHtml(entry.product.id) + '" aria-haspopup="dialog">' +
+            escapeHtml(entry.product.name) + '</button>' +
+          '<span class="compare__cat">' + escapeHtml(categoryInfo(entry.product.category).label) + '</span>' +
+        '</th>'
+      );
+    }).join('');
+
+    var tableRows = labels.map(function (label, idx) {
+      return (
+        '<tr>' +
+          '<th scope="row" class="compare__row-head">' + escapeHtml(label) + '</th>' +
+          entries.map(function (entry, c) {
+            return '<td class="compare__cell compare__cell--' + defs[c][idx].key + '">' + defs[c][idx].html + '</td>';
+          }).join('') +
+        '</tr>'
+      );
+    }).join('');
+
+    var table =
+      '<div class="compare__table-wrap">' +
+        '<table class="compare__table">' +
+          '<caption class="sr-only">' + escapeHtml(group.question || '') + ' — 추천 1개와 대안 2개의 스펙·관리·주의점 비교</caption>' +
+          '<thead><tr><th scope="col" class="compare__corner"><span class="compare__corner-en">Compare</span>추천 1 + 대안 2</th>' + heads + '</tr></thead>' +
+          '<tbody>' + tableRows + '</tbody>' +
+        '</table>' +
+      '</div>';
+
+    var cards =
+      '<div class="compare__cards">' +
+        entries.map(function (entry, c) {
+          var rows = defs[c].map(function (row) {
+            return (
+              '<div class="compare-card-detail__row compare-card-detail__row--' + row.key + '">' +
+                '<dt>' + escapeHtml(row.label) + '</dt><dd>' + row.html + '</dd>' +
+              '</div>'
+            );
+          }).join('');
+          return (
+            '<article class="compare-card-detail compare-card-detail--' + entry.roleKey + '">' +
+              '<header class="compare-card-detail__head">' +
+                '<span class="compare__role">' + escapeHtml(entry.role) + '</span>' +
+                '<button type="button" class="compare__name" data-open="' + escapeHtml(entry.product.id) + '" aria-haspopup="dialog">' + escapeHtml(entry.product.name) + '</button>' +
+                '<span class="compare__cat">' + escapeHtml(categoryInfo(entry.product.category).label) + '</span>' +
+              '</header>' +
+              '<dl class="compare-card-detail__rows">' + rows + '</dl>' +
+            '</article>'
+          );
+        }).join('') +
+      '</div>';
+
+    var groupsHtml = (qc.groups || [])
+      .map(function (g) {
+        var active = g.id === group.id;
+        return (
+          '<button type="button" class="compare__group-btn' + (active ? ' is-active' : '') + '" data-compare-group="' + escapeHtml(g.id) + '"' +
+          ' aria-pressed="' + (active ? 'true' : 'false') + '">' + escapeHtml(g.label || g.id) + '</button>'
+        );
+      })
+      .join('');
+
+    return (
+      '<header class="compare__head">' +
+        '<p class="eyebrow eyebrow--ink"><span class="eyebrow__en">' + escapeHtml(qc.eyebrowEn || 'Quick Compare') + '</span>' + escapeHtml(qc.eyebrow || '빠른 비교') + '</p>' +
+        '<h2 class="compare__title" id="compare-title">' + escapeHtml(group.question || qc.title || '') + '</h2>' +
+        '<p class="compare__desc">' + escapeHtml(qc.desc || '') + '</p>' +
+        '<p class="compare__disclosure">' + escapeHtml((state.data.brand && state.data.brand.disclosure) || '') + '</p>' +
+        '<div class="compare__groups" role="group" aria-label="비교 주제 고르기">' + groupsHtml + '</div>' +
+      '</header>' +
+      table + cards +
+      '<p class="compare__note">' + escapeHtml(qc.note || '') + '</p>'
+    );
+  }
+
+  function renderCompareGroup(groupId) {
+    var qc = (state.data && state.data.quickCompare) || {};
+    var groups = qc.groups || [];
+    var group = null;
+    groups.forEach(function (g) { if (g.id === groupId) group = g; });
+    if (!group) return;
+    state.compareGroupId = group.id;
+    var content = $('#compare-content');
+    if (content) content.innerHTML = buildCompareContent(group);
+  }
+
+  var compareCloseTimer = null;
+
+  function openCompare(groupId) {
+    var qc = (state.data && state.data.quickCompare) || {};
+    var groups = qc.groups || [];
+    var group = null;
+    groups.forEach(function (g) { if (g.id === groupId) group = g; });
+    if (!group) return;
+    var modal = $('#compare-modal');
+    var dialog = modal ? $('.modal__dialog', modal) : null;
+    if (!modal || !dialog) return;
+    if (!state.modalProductId && !state.compareGroupId) state.lastFocused = document.activeElement;
+    if (compareCloseTimer) {
+      clearTimeout(compareCloseTimer);
+      compareCloseTimer = null;
+    }
+    renderCompareGroup(group.id);
+    modal.hidden = false;
+    updateNoScroll();
+    dialog.scrollTop = 0;
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () { modal.classList.add('is-open'); });
+    } else {
+      modal.classList.add('is-open');
+    }
+    dialog.focus({ preventScroll: true });
+  }
+
+  function closeCompare() {
+    var modal = $('#compare-modal');
+    if (!modal || modal.hidden) return;
+    modal.classList.remove('is-open');
+    state.compareGroupId = null;
+    updateNoScroll();
+    if (compareCloseTimer) clearTimeout(compareCloseTimer);
+    compareCloseTimer = setTimeout(function () {
+      modal.hidden = true;
+      compareCloseTimer = null;
+    }, 190);
+    if (state.modalProductId) {
+      var productDialog = $('#product-modal .modal__dialog');
+      if (productDialog) productDialog.focus({ preventScroll: true });
+      return;
+    }
+    var restore = state.lastFocused;
+    state.lastFocused = null;
+    if (restore && typeof restore.focus === 'function') restore.focus({ preventScroll: true });
+  }
+
+  function applySwatch(btn) {
+    var root = btn.closest ? btn.closest('[data-swatch-root]') : null;
+    var pid = btn.getAttribute('data-swatch-btn');
+    var sid = btn.getAttribute('data-swatch-id');
+    var product = findProduct(pid);
+    if (!root || !product) return;
+    var item = null;
+    (product.swatches || []).forEach(function (s) { if (s.id === sid) item = s; });
+    if (!item) return;
+    $all('.swatch__btn', root).forEach(function (b) {
+      var active = b === btn;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    var nameEl = $('[data-swatch-name]', root);
+    var descEl = $('[data-swatch-desc]', root);
+    if (nameEl) nameEl.textContent = item.label;
+    if (descEl) descEl.textContent = item.desc;
   }
 
   /* ---------- Modal ---------- */
@@ -822,6 +1401,12 @@
         '<h2 class="modal-title" id="modal-title">' + escapeHtml(product.name) + '</h2>' +
         (product.nameNote ? '<p class="modal-namenote">' + escapeHtml(product.nameNote) + '</p>' : '') +
         (product.verdict ? '<p class="modal-verdict">' + escapeHtml(product.verdict) + '</p>' : '') +
+        '<div class="modal-trust">' +
+          '<p class="modal-trust__title">사용 전 확인</p>' +
+          trustBadgesMarkup(product, 'trust-badges--modal') +
+          '<p class="modal-trust__note">' + escapeHtml(((state.data.trustBadges && state.data.trustBadges.note) || '')) + '</p>' +
+        '</div>' +
+        swatchMarkup(product, 'swatch--modal') +
         '<div class="fit-grid">' +
           listBlock('이런 분께', product.forWhom, 'yes') +
           listBlock('건너뛸 분', product.skipIf, 'skip') +
@@ -851,6 +1436,14 @@
 
   var modalCloseTimer = null;
 
+  function anyModalOpen() {
+    return !!(state.modalProductId || state.compareGroupId);
+  }
+
+  function updateNoScroll() {
+    document.body.classList.toggle('no-scroll', anyModalOpen());
+  }
+
   function openModal(productId) {
     var product = null;
     (state.data.products || []).forEach(function (p) {
@@ -868,10 +1461,10 @@
       modalCloseTimer = null;
     }
     content.innerHTML = buildModalContent(product);
+    if (!state.modalProductId && !state.compareGroupId) state.lastFocused = document.activeElement;
     state.modalProductId = productId;
-    state.lastFocused = document.activeElement;
     modal.hidden = false;
-    document.body.classList.add('no-scroll');
+    updateNoScroll();
     dialog.scrollTop = 0;
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(function () {
@@ -888,28 +1481,32 @@
     if (!modal || modal.hidden) return;
     modal.classList.remove('is-open');
     state.modalProductId = null;
-    document.body.classList.remove('no-scroll');
-    if (state.lastFocused && typeof state.lastFocused.focus === 'function') {
-      state.lastFocused.focus({ preventScroll: true });
-    }
-    state.lastFocused = null;
+    updateNoScroll();
     if (modalCloseTimer) clearTimeout(modalCloseTimer);
     modalCloseTimer = setTimeout(function () {
       modal.hidden = true;
       modalCloseTimer = null;
     }, 190);
+    if (state.compareGroupId) return;
+    if (state.lastFocused && typeof state.lastFocused.focus === 'function') {
+      state.lastFocused.focus({ preventScroll: true });
+    }
+    state.lastFocused = null;
   }
 
   function trapFocus(event) {
-    var modal = $('#product-modal');
-    if (!modal || modal.hidden) return;
+    var compareModal = $('#compare-modal');
+    var productModal = $('#product-modal');
+    var topModal = (compareModal && !compareModal.hidden) ? compareModal : ((productModal && !productModal.hidden) ? productModal : null);
+    if (!topModal) return;
     if (event.key === 'Escape') {
       event.preventDefault();
-      closeModal();
+      if (topModal === compareModal) closeCompare();
+      else closeModal();
       return;
     }
     if (event.key !== 'Tab') return;
-    var dialog = $('.modal__dialog', modal);
+    var dialog = $('.modal__dialog', topModal);
     var focusables = $all(
       'a[href], button:not([disabled]), select, input, textarea, [tabindex]:not([tabindex="-1"])',
       dialog
@@ -961,7 +1558,7 @@
       });
     }
 
-    var spyIds = ['picks', 'collection', 'matrix', 'faq'];
+    var spyIds = ['picks', 'starter-guide', 'collection', 'matrix', 'faq'];
     function updateActiveNav() {
       var y = window.scrollY + 150;
       var current = '';
@@ -996,7 +1593,34 @@
 
       var openBtn = target.closest ? target.closest('[data-open]') : null;
       if (openBtn) {
+        if (state.compareGroupId) closeCompare();
         openModal(openBtn.getAttribute('data-open'));
+        return;
+      }
+
+      var compareCloseEl = target.closest ? target.closest('[data-compare-close]') : null;
+      if (compareCloseEl) {
+        closeCompare();
+        return;
+      }
+
+      var compareOpenEl = target.closest ? target.closest('[data-compare-open]') : null;
+      if (compareOpenEl) {
+        openCompare(compareOpenEl.getAttribute('data-compare-open'));
+        return;
+      }
+
+      var compareGroupEl = target.closest ? target.closest('[data-compare-group]') : null;
+      if (compareGroupEl) {
+        renderCompareGroup(compareGroupEl.getAttribute('data-compare-group'));
+        var compareDialog = $('#compare-modal .modal__dialog');
+        if (compareDialog) compareDialog.scrollTop = 0;
+        return;
+      }
+
+      var swatchBtn = target.closest ? target.closest('[data-swatch-btn]') : null;
+      if (swatchBtn) {
+        applySwatch(swatchBtn);
         return;
       }
 
@@ -1022,12 +1646,13 @@
 
       var tabBtn = target.closest ? target.closest('#category-tabs .filter-tab') : null;
       if (tabBtn) {
-        var cat = tabBtn.getAttribute('data-category');
-        if (cat && cat !== state.category) {
-          state.category = cat;
-          updateTabStates();
-          renderGrid(true);
-        }
+        setCategory(tabBtn.getAttribute('data-category'));
+        return;
+      }
+
+      var mobileBtn = target.closest ? target.closest('#mobile-filter-tabs .mobile-filter__btn') : null;
+      if (mobileBtn) {
+        setCategory(mobileBtn.getAttribute('data-category'), { scroll: true });
         return;
       }
 
@@ -1035,9 +1660,7 @@
       if (jumpBtn) {
         var jumpCat = jumpBtn.getAttribute('data-jump-cat');
         if (jumpCat) {
-          state.category = jumpCat;
-          updateTabStates();
-          renderGrid(true);
+          setCategory(jumpCat);
           var collection = document.getElementById('collection');
           if (collection) collection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -1067,10 +1690,14 @@
     applyBrand();
     renderHeroVisual();
     renderTabs();
+    renderMobileFilter();
     renderGrid();
     renderPicks();
+    renderStarterGuide();
     renderPrecheck();
     renderMatrix();
+    renderCarePrinciples();
+    renderClayMatrix();
     renderFaq();
     renderLinkStatus();
     observeReveals(document);

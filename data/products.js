@@ -1,7 +1,7 @@
 /* 자동 생성 파일입니다. data/products.json 을 고친 뒤 tools/build.py 로 다시 만드세요. */
 window.CATALOG_DATA = {
   "meta": {
-    "schemaVersion": 4,
+    "schemaVersion": 5,
     "updatedAt": "2027-01-02"
   },
   "brand": {
@@ -378,6 +378,26 @@ window.CATALOG_DATA = {
           "pending": true
         }
       ],
+      "trust": {
+        "dishwasher": "상세 확인",
+        "microwave": "상세 확인",
+        "oven": "상세 확인",
+        "food": "상세 확인"
+      },
+      "swatches": [
+        {
+          "id": "glass",
+          "label": "맑은 유리",
+          "tone": "#cfe0dd",
+          "desc": "우려낸 차의 빛깔이 그대로 보여 농도를 가늠하기 쉽습니다. 내열 유리 여부는 판매처 표기를 확인하세요."
+        },
+        {
+          "id": "ceramic",
+          "label": "은은한 세라믹",
+          "tone": "#d9cfbf",
+          "desc": "차 빛깔 대신 손에 닿는 질감과 온기가 도드라집니다. 유약과 잔 구성은 판매처 표기를 확인하세요."
+        }
+      ],
       "links": {
         "coupang": "",
         "gmarket": ""
@@ -457,6 +477,32 @@ window.CATALOG_DATA = {
           "pending": true
         }
       ],
+      "trust": {
+        "dishwasher": "상세 확인",
+        "microwave": "상세 확인",
+        "oven": "상세 확인",
+        "food": "상세 확인"
+      },
+      "swatches": [
+        {
+          "id": "glass",
+          "label": "유리 숙우",
+          "tone": "#cfe0dd",
+          "desc": "우린 차의 빛깔이 보여 잔마다 농도를 맞추기 쉽습니다. 내열 유리 여부는 판매처 표기를 확인하세요."
+        },
+        {
+          "id": "ceramic",
+          "label": "세라믹 숙우",
+          "tone": "#d9cfbf",
+          "desc": "빛을 머금어 차분한 인상을 줍니다. 포함된 잔 수와 구성을 함께 확인하세요."
+        },
+        {
+          "id": "steel",
+          "label": "스테인리스 거름망",
+          "tone": "#c6c8c9",
+          "desc": "찻잎을 걸러 주는 거름망의 재질입니다. 눈의 결은 상세 사진에서 확인하세요."
+        }
+      ],
       "links": {
         "coupang": "",
         "gmarket": ""
@@ -530,6 +576,20 @@ window.CATALOG_DATA = {
           "label": "배송",
           "value": "판매처 정책 기준",
           "pending": true
+        }
+      ],
+      "trust": {
+        "dishwasher": "상세 확인",
+        "microwave": "해당 없음",
+        "oven": "해당 없음",
+        "food": "해당 없음"
+      },
+      "swatches": [
+        {
+          "id": "matte-white",
+          "label": "무광 화이트",
+          "tone": "#f1ece1",
+          "desc": "빛 반사가 적어 꽃 색을 가리지 않습니다. 물때와 먼지 자국이 잘 보이니 사용 후 바로 닦아 말리세요."
         }
       ],
       "links": {
@@ -611,6 +671,20 @@ window.CATALOG_DATA = {
           "pending": true
         }
       ],
+      "trust": {
+        "dishwasher": "상세 확인",
+        "microwave": "해당 없음",
+        "oven": "해당 없음",
+        "food": "상세 확인"
+      },
+      "swatches": [
+        {
+          "id": "organic",
+          "label": "비정형 유약",
+          "tone": "#cbbba3",
+          "desc": "같은 상품도 유약의 흐름과 곡선이 조금씩 다릅니다. 판매처의 개별 사진에서 유약을 확인하세요."
+        }
+      ],
       "links": {
         "coupang": "",
         "gmarket": ""
@@ -686,6 +760,26 @@ window.CATALOG_DATA = {
           "pending": true
         }
       ],
+      "trust": {
+        "dishwasher": "상세 확인",
+        "microwave": "해당 없음",
+        "oven": "해당 없음",
+        "food": "해당 없음"
+      },
+      "swatches": [
+        {
+          "id": "ceramic",
+          "label": "세라믹",
+          "tone": "#ded4c5",
+          "desc": "따뜻한 인상의 홀더·트레이. 유약과 마감은 판매처 표기를 확인하세요."
+        },
+        {
+          "id": "stone",
+          "label": "스톤",
+          "tone": "#b4b1a8",
+          "desc": "차분한 무게감을 주는 홀더·트레이. 무게와 마감은 판매처 표기를 확인하세요."
+        }
+      ],
       "links": {
         "coupang": "",
         "gmarket": ""
@@ -759,6 +853,26 @@ window.CATALOG_DATA = {
           "label": "배송",
           "value": "판매처 정책 기준",
           "pending": true
+        }
+      ],
+      "trust": {
+        "dishwasher": "해당 없음",
+        "microwave": "해당 없음",
+        "oven": "해당 없음",
+        "food": "해당 없음"
+      },
+      "swatches": [
+        {
+          "id": "sandalwood",
+          "label": "천연 백단향",
+          "tone": "#caa57b",
+          "desc": "은은한 나무 계열 향. 원료와 연소 시간은 판매처 표기를 확인하세요."
+        },
+        {
+          "id": "palo",
+          "label": "팔로산토",
+          "tone": "#9f7556",
+          "desc": "백단향과 또 다른 나무 계열 향. 향의 느낌은 사람마다 다르게 받아들입니다."
         }
       ],
       "links": {
@@ -840,6 +954,20 @@ window.CATALOG_DATA = {
           "pending": true
         }
       ],
+      "trust": {
+        "dishwasher": "상세 확인",
+        "microwave": "상세 확인",
+        "oven": "상세 확인",
+        "food": "상세 확인"
+      },
+      "swatches": [
+        {
+          "id": "matte",
+          "label": "무광 도자기",
+          "tone": "#e8dac7",
+          "desc": "기름기와 물때가 잘 보이는 무광 마감. 사용 직후 헹궈 바로 닦으면 오래 깨끗합니다."
+        }
+      ],
       "links": {
         "coupang": "",
         "gmarket": ""
@@ -917,6 +1045,20 @@ window.CATALOG_DATA = {
           "label": "배송",
           "value": "판매처 정책 기준",
           "pending": true
+        }
+      ],
+      "trust": {
+        "dishwasher": "상세 확인",
+        "microwave": "상세 확인",
+        "oven": "상세 확인",
+        "food": "상세 확인"
+      },
+      "swatches": [
+        {
+          "id": "white",
+          "label": "미니멀 화이트",
+          "tone": "#efe9de",
+          "desc": "장식이 적어 다른 접시와 섞어 써도 튀지 않습니다. 유약 색은 판매처 실사진에서 확인하세요."
         }
       ],
       "links": {
@@ -998,6 +1140,26 @@ window.CATALOG_DATA = {
           "pending": true
         }
       ],
+      "trust": {
+        "dishwasher": "해당 없음",
+        "microwave": "해당 없음",
+        "oven": "해당 없음",
+        "food": "상세 확인"
+      },
+      "swatches": [
+        {
+          "id": "walnut",
+          "label": "월넛",
+          "tone": "#5f4633",
+          "desc": "짙고 차분한 톤으로 다기와 간식을 받쳐 줍니다. 오일·우레탄 등 마감 방식은 판매처 표기를 확인하세요."
+        },
+        {
+          "id": "acacia",
+          "label": "아카시아",
+          "tone": "#c59a62",
+          "desc": "밝은 결이 살아 있어 경쾌한 인상을 줍니다. 물과 열에 약하니 사용 후 바로 닦아 주세요."
+        }
+      ],
       "links": {
         "coupang": "",
         "gmarket": ""
@@ -1073,6 +1235,26 @@ window.CATALOG_DATA = {
           "pending": true
         }
       ],
+      "trust": {
+        "dishwasher": "해당 없음",
+        "microwave": "해당 없음",
+        "oven": "해당 없음",
+        "food": "해당 없음"
+      },
+      "swatches": [
+        {
+          "id": "rattan",
+          "label": "라탄",
+          "tone": "#c9a97a",
+          "desc": "자연스러운 짜임이 살아 있습니다. 물기가 많은 컵에는 자국이 남을 수 있습니다."
+        },
+        {
+          "id": "linen",
+          "label": "린넨",
+          "tone": "#d9cdbd",
+          "desc": "부드러운 질감으로 찻잔과 잘 어울립니다. 세탁 가능 여부는 판매처 표기를 확인하세요."
+        }
+      ],
       "links": {
         "coupang": "",
         "gmarket": ""
@@ -1105,5 +1287,333 @@ window.CATALOG_DATA = {
         }
       ]
     }
-  ]
+  ],
+  "trustBadges": {
+    "eyebrowEn": "Care & Safety",
+    "eyebrow": "사용 전 확인",
+    "title": "신뢰 스펙 배지",
+    "note": "판매처 상세 표기에서 확인하지 않은 항목은 값을 지어내지 않고 ‘상세 확인’으로 표시합니다. 음식·가열 용도가 아닌 오브제와 원목·라탄 소품은 ‘해당 없음’으로 둡니다.",
+    "pendingValue": "상세 확인",
+    "naValue": "해당 없음",
+    "items": [
+      {
+        "key": "dishwasher",
+        "label": "식기세척기",
+        "short": "식기세척기",
+        "en": "Dishwasher",
+        "icon": "dishwasher",
+        "desc": "식기세척기 사용 가능 표기가 있는지 확인합니다."
+      },
+      {
+        "key": "microwave",
+        "label": "전자레인지",
+        "short": "전자레인지",
+        "en": "Microwave",
+        "icon": "microwave",
+        "desc": "전자레인지 사용 가능 표기와 금속 테두리 유무를 확인합니다."
+      },
+      {
+        "key": "oven",
+        "label": "오븐·직화",
+        "short": "오븐·직화",
+        "en": "Oven / Flame",
+        "icon": "oven",
+        "desc": "오븐·직화(가스 불) 사용 가능 표기가 있는지 확인합니다."
+      },
+      {
+        "key": "food",
+        "label": "식품용(납·카드뮴)",
+        "short": "식품용",
+        "en": "Food-safe",
+        "icon": "food",
+        "desc": "제품이나 포장의 ‘식품용’ 표시로 식품용 여부를 확인합니다. 납·카드뮴 시험 성적은 판매처 표기를 따릅니다."
+      }
+    ]
+  },
+  "starterGuide": {
+    "eyebrowEn": "Starter Guide",
+    "eyebrow": "처음이라면",
+    "title": "처음 고르는 결,\n세 단계면 충분합니다",
+    "desc": "작은 것 하나로 유약과 손에 닿는 느낌을 먼저 확인하고, 자주 쓰는 쪽으로 넓혀 가는 순서를 권합니다. 각 단계의 품목을 누르면 상세 정보가 열립니다.",
+    "steps": [
+      {
+        "no": "Step 1",
+        "stage": "작은 접시·링홀더",
+        "title": "작은 접시·링홀더로 시작",
+        "when": "무엇을 좋아하는지 아직 모르겠다면",
+        "body": "작은 트레이나 링 홀더는 부담이 적고, 유약의 흐름과 손에 닿는 질감을 먼저 경험하기 좋습니다. 현관이나 화장대에서 쓰임이 분명한 것부터 고르세요.",
+        "check": "식품용 표시가 없으면 음식을 담지 말고 소지품 받침으로 쓰세요.",
+        "products": [
+          {
+            "id": "organic-tray-ring-holder",
+            "label": "비정형 도자기 트레이·링 홀더"
+          }
+        ]
+      },
+      {
+        "no": "Step 2",
+        "stage": "차·머그",
+        "title": "매일 마시는 차·머그로 넓히기",
+        "when": "물이나 차, 커피를 매일 마신다면",
+        "body": "매일 입에 닿는 잔은 쓸수록 손에 익습니다. 차를 우려 마신다면 개완·다관을, 커피와 차를 두루 쓴다면 머그·소서를 먼저 보세요.",
+        "check": "용량과 구성(잔 수, 받침 포함), 식품용 표시를 판매처 표기에서 확인하세요.",
+        "products": [
+          {
+            "id": "gaiwan-intro-set",
+            "label": "유리·세라믹 개완·다관 입문 세트"
+          },
+          {
+            "id": "mini-mug-saucer",
+            "label": "미니멀 머그·소서 홈카페 컵 세트"
+          }
+        ]
+      },
+      {
+        "no": "Step 3",
+        "stage": "메인 플레이트",
+        "title": "식탁의 주인공, 메인 플레이트",
+        "when": "그릇을 한 번에 바꿔 볼 준비가 됐다면",
+        "body": "파스타볼·딥플레이트는 식탁에서 차지하는 면이 넓어 바뀐 느낌이 먼저 보입니다. 무광은 기름기와 물때가 잘 보이므로 바로 닦아 말리는 습관이 중요합니다.",
+        "check": "깊이와 지름, 전자레인지·식기세척기 사용 가능 표기를 확인하세요.",
+        "products": [
+          {
+            "id": "matte-pasta-bowl-2p",
+            "label": "무광 도자기 파스타볼·딥플레이트 2P"
+          }
+        ]
+      }
+    ],
+    "craftNote": {
+      "eyebrowEn": "Handmade & Kiln",
+      "eyebrow": "수공예 편차 안내",
+      "title": "유약·색감·표면의 미세한 차이는 결함이 아닙니다",
+      "body": [
+        "수공예 도자기와 가마 소성 제품은 같은 디자인이라도 유약의 두께, 가마 안의 위치와 온도에 따라 색과 표면이 조금씩 다르게 나옵니다. 작은 점, 미세한 흐름, 손으로 성형한 듯한 곡선은 하나씩 다른 결과의 흔적입니다.",
+        "다만 다음 경우는 자연스러운 편차가 아니라 교환·문의 대상입니다. 금이 간 그릇, 표면이 날카롭게 벗겨진 곳, 사용에 지장이 있는 큰 기포나 결손이 있다면 받은 날 바로 확인하고 판매처의 교환·반품 기한 안에 문의하세요."
+      ],
+      "bullets": [
+        "화면과 실제 색이 다르게 보일 수 있으니 판매처 실사진과 함께 확인하세요.",
+        "판매처가 개별 사진을 제공하는지, 교환 기준에 편차가 포함되는지 확인하세요.",
+        "음식을 담는 그릇은 식품용 표시가 있는지 먼저 보세요."
+      ],
+      "note": "결 편집숍은 직접 써 본 후기가 아니라 소재와 구조를 기준으로 정리한 편집 의견입니다."
+    }
+  },
+  "clayMatrix": {
+    "eyebrowEn": "Clay & Firing",
+    "eyebrow": "흙과 소성",
+    "title": "도자기·자기·석기·백자, 무엇이 다른가요",
+    "desc": "이름이 비슷해도 흙의 종류와 굽는 온도에 따라 강도·흡수율·무게·쓰임이 달라집니다. 고르는 기준으로만 보고, 실제 성질은 판매처 표기를 확인하세요.",
+    "note": "도자기(陶磁器)는 도기·석기·자기를 모두 아우르는 말입니다. 이 표에서는 편의상 낮은 온도에서 구운 도기(陶器)를 ‘도자기’로 구분했습니다. 소성 온도와 흙·유약 배합은 제품마다 달라 성질이 다를 수 있습니다.",
+    "columns": [
+      {
+        "id": "earthenware",
+        "name": "도자기(陶器)",
+        "en": "Earthenware",
+        "tone": "#c99a6e",
+        "strength": "비교적 약한 편 · 충격에 약해 장식·보관 위주로 씁니다.",
+        "absorption": "높은 편 · 유약이 없는 부분은 물과 기름이 스며들 수 있습니다.",
+        "weight": "두껍고 무거운 편입니다.",
+        "use": "화병·오브제·받침처럼 음식이 닿지 않는 자리.",
+        "care": "물에 오래 담그지 말고 그늘에서 말립니다. 식품용 표시가 없으면 음식을 담지 않습니다."
+      },
+      {
+        "id": "porcelain",
+        "name": "자기(磁器)",
+        "en": "Porcelain",
+        "tone": "#e8e6e0",
+        "strength": "단단하고 치밀함 · 얇아도 강도가 높습니다.",
+        "absorption": "매우 낮음 · 거의 흡수하지 않습니다.",
+        "weight": "얇고 가벼운 편입니다.",
+        "use": "매일 쓰는 식기·다기·머그.",
+        "care": "부드러운 스펀지로 씻고 급격한 온도 변화를 피합니다. 금장·금속 테두리가 있으면 전자레인지 사용 표기를 확인합니다."
+      },
+      {
+        "id": "stoneware",
+        "name": "석기(石器)",
+        "en": "Stoneware",
+        "tone": "#a98f74",
+        "strength": "단단하고 두툼함 · 매일 쓰기에 든든합니다.",
+        "absorption": "낮음 · 유약면은 흡수가 적습니다.",
+        "weight": "두껍고 묵직한 편입니다.",
+        "use": "매일 쓰는 볼·머그·플레이트·파스타볼.",
+        "care": "무광 마감은 기름기와 물때가 잘 보이므로 세척 후 바로 닦아 말립니다."
+      },
+      {
+        "id": "white-porcelain",
+        "name": "백자(白磁)",
+        "en": "White Porcelain",
+        "tone": "#f4f1ea",
+        "strength": "치밀하고 단단하나 얇아 충격에 주의합니다.",
+        "absorption": "매우 낮음 · 거의 흡수하지 않습니다.",
+        "weight": "얇고 정교한 편입니다.",
+        "use": "전통 다기·선물 식기·격식 있는 상차림.",
+        "care": "장식이나 금장이 있으면 부드러운 수세미로 씻고, 전자레인지 사용 표기를 확인합니다."
+      }
+    ],
+    "rows": [
+      {
+        "key": "strength",
+        "label": "강도"
+      },
+      {
+        "key": "absorption",
+        "label": "흡수율"
+      },
+      {
+        "key": "weight",
+        "label": "무게·두께"
+      },
+      {
+        "key": "use",
+        "label": "어울리는 용도"
+      },
+      {
+        "key": "care",
+        "label": "관리 포인트"
+      }
+    ]
+  },
+  "carePrinciples": {
+    "eyebrowEn": "Care in Four",
+    "eyebrow": "관리 원칙",
+    "title": "오래 쓰는 그릇, 관리 네 가지",
+    "desc": "소재가 달라도 매일 지키면 좋은 원칙은 같습니다. 어려운 도구 없이 부엌에 있는 것으로 충분합니다.",
+    "items": [
+      {
+        "no": "01",
+        "en": "Soft Wash",
+        "title": "부드러운 세척",
+        "body": "부드러운 스펀지와 미온수, 중성세제로 씻습니다. 유약면과 금장에는 금속 수세미나 연마제를 쓰지 마세요."
+      },
+      {
+        "no": "02",
+        "en": "No Thermal Shock",
+        "title": "열충격 주의",
+        "body": "차가운 그릇에 뜨거운 물을 바로 붓거나 뜨거운 그릇을 찬물에 담그지 않습니다. 급격한 온도 변화는 금이 가는 원인이 됩니다."
+      },
+      {
+        "no": "03",
+        "en": "Separate When Stacking",
+        "title": "겹쳐 보관할 땐 천·펠트 분리",
+        "body": "접시와 컵을 겹쳐 보관할 때는 사이에 천, 펠트, 키친타월을 한 장씩 대어 유약면이 서로 닿아 생기는 흠집을 줄입니다."
+      },
+      {
+        "no": "04",
+        "en": "Metal Mark Tip",
+        "title": "커트러리 메탈 마크 제거 팁",
+        "body": "숟가락·포크가 유약면에 남긴 회색 자국은 부드러운 지우개로 가볍게 닦거나, 베이킹소다를 소량 풀어 부드러운 천으로 문지른 뒤 바로 헹구세요. 금장이나 장식이 있으면 쓰지 않습니다."
+      }
+    ],
+    "reference": {
+      "label": "참고 글",
+      "title": "장식용 도자기 접시에 음식 담아도 될까? 식품용 표시 보는 법과 전자레인지 주의점",
+      "desc": "식품용 표시를 찾는 순서와 금속 테두리 주의점을 정리한 참고 글입니다.",
+      "url": "https://urpapa.tistory.com/48"
+    }
+  },
+  "quickCompare": {
+    "eyebrowEn": "Quick Compare",
+    "eyebrow": "빠른 비교",
+    "title": "추천 1 + 대안 2",
+    "desc": "페이지를 옮기지 않고 추천 한 가지와 대안 두 가지의 스펙·관리·주의점을 나란히 봅니다.",
+    "note": "가격과 재고는 판매처의 실시간 결제 화면을 기준으로 하며, 사용 가능 범위는 확인 전까지 ‘상세 확인’으로 둡니다.",
+    "groups": [
+      {
+        "id": "start-tea",
+        "label": "다기 입문",
+        "question": "첫 다기, 무엇부터 살까요?",
+        "pick": {
+          "productId": "gaiwan-intro-set",
+          "reason": "다기가 하나도 없다면 한 벌로 시작"
+        },
+        "alternatives": [
+          {
+            "productId": "strainer-pitcher-set",
+            "reason": "차를 우리는 그릇이 이미 있고 둘이 마실 때"
+          },
+          {
+            "productId": "mini-mug-saucer",
+            "reason": "개완 대신 매일 쓰는 머그부터"
+          }
+        ]
+      },
+      {
+        "id": "housewarming-gift",
+        "label": "집들이·선물",
+        "question": "집들이 선물, 트레이와 화병 중 무엇이 나을까요?",
+        "pick": {
+          "productId": "organic-tray-ring-holder",
+          "reason": "취향을 잘 모를 때 쓰임이 여러 가지"
+        },
+        "alternatives": [
+          {
+            "productId": "matte-white-vase",
+            "reason": "꽃을 자주 두는 집이라면"
+          },
+          {
+            "productId": "incense-holder-tray",
+            "reason": "향을 이미 쓰는 집이라면"
+          }
+        ]
+      },
+      {
+        "id": "afterwork-scent",
+        "label": "퇴근 후 향",
+        "question": "향을 처음 피운다면, 무엇부터 살까요?",
+        "pick": {
+          "productId": "sandalwood-stick-set",
+          "reason": "향과 홀더가 함께 있어 바로 시작"
+        },
+        "alternatives": [
+          {
+            "productId": "incense-holder-tray",
+            "reason": "쓰는 향이 이미 있을 때"
+          },
+          {
+            "productId": "organic-tray-ring-holder",
+            "reason": "작은 소지품 받침으로 겸용"
+          }
+        ]
+      },
+      {
+        "id": "solo-table",
+        "label": "식탁 바꾸기",
+        "question": "식탁 분위기를 바꾸려면, 볼과 머그 중 무엇부터 바꿀까요?",
+        "pick": {
+          "productId": "matte-pasta-bowl-2p",
+          "reason": "한 그릇 요리를 자주 먹는다면"
+        },
+        "alternatives": [
+          {
+            "productId": "mini-mug-saucer",
+            "reason": "커피와 차를 자주 마신다면"
+          },
+          {
+            "productId": "wood-tea-tray",
+            "reason": "한 번에 옮기고 한 번에 치우고 싶다면"
+          }
+        ]
+      },
+      {
+        "id": "tidy-table",
+        "label": "식탁 정리",
+        "question": "식탁 위를 정리하려면, 트레이와 티코스터 중 무엇이 먼저일까요?",
+        "pick": {
+          "productId": "wood-tea-tray",
+          "reason": "다기나 간식이 흩어져 있다면"
+        },
+        "alternatives": [
+          {
+            "productId": "coaster-set-4p",
+            "reason": "컵 자국만 신경 쓰인다면"
+          },
+          {
+            "productId": "organic-tray-ring-holder",
+            "reason": "작은 물건 자리를 먼저 정하고 싶다면"
+          }
+        ]
+      }
+    ]
+  }
 };
