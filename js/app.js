@@ -828,6 +828,8 @@
         '</div>' +
         '<div class="modal-partners">' +
           '<h3>제휴 가격 비교</h3>' +
+          /* 수수료 고지는 버튼보다 먼저, 본문보다 작지 않게 (공정위 심사지침 Ⅴ.6.나) */
+          '<p class="modal-partners__disclosure">' + escapeHtml((state.data.brand && state.data.brand.disclosure) || '') + '</p>' +
           '<p class="modal-partners__lead">' + (isReady(product)
             ? '버튼을 누르면 각 판매처의 실시간 가격과 배송 조건을 확인할 수 있습니다.'
             : '쿠팡과 G마켓 링크가 모두 확인되면 버튼이 열려 바로 판매처로 이동합니다.') + '</p>' +
@@ -835,7 +837,6 @@
             partnerButtonsMarkup(product) +
           '</div>' +
           '<p class="modal-partners__note">' + escapeHtml(PRICE_NOTICE) + '</p>' +
-          '<p class="modal-partners__disclosure">' + escapeHtml((state.data.brand && state.data.brand.disclosure) || '') + '</p>' +
           checklistMarkup(product) +
         '</div>' +
         '<p class="modal-summary">' + escapeHtml(product.summary) + '</p>' +
