@@ -1216,6 +1216,270 @@ a.btn-partner--gmarket:focus-visible {
 .fit--skip h3 { color: var(--ochre); }
 .fit li { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
 
+/* ---------- 카드 비교 바로가기 ---------- */
+.product-card__compare {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.product-card__compare-label {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--sage);
+}
+.compare-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+.compare-link:hover { color: var(--sage-deep); border-color: var(--sage-deep); }
+.compare-link:active { transform: scale(0.98); }
+.collection__note-link {
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--sage-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.collection__note-link:hover { color: var(--ink); }
+
+/* ---------- Pre-open Checklist (링크 오픈 전 확인 체크리스트) ---------- */
+.precheck {
+  padding: clamp(68px, 7.6vw, 108px) 0;
+  background: var(--bg-soft);
+  border-top: 1px solid var(--line);
+}
+.precheck__fallback { font-size: 14px; color: var(--muted); }
+.precheck-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.8vw, 24px);
+}
+.precheck-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px 22px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 1.5px solid var(--ink);
+}
+.precheck-card__no {
+  font-family: var(--font-latin);
+  font-style: italic;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--sage-deep);
+}
+.precheck-card__title {
+  margin-top: 10px;
+  font-family: var(--font-serif);
+  font-size: clamp(17px, 1.35vw, 19.5px);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.precheck-card__body {
+  flex: 1;
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--ink-soft);
+}
+.precheck-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-top: 14px;
+  padding: 0 0 4px;
+  border-bottom: 1px solid var(--ink);
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+.precheck-card__link::after { content: "→"; font-size: 11px; }
+.precheck-card__link:hover { color: var(--sage-deep); border-color: var(--sage-deep); }
+.precheck__note {
+  margin-top: clamp(22px, 2.4vw, 32px);
+  padding-top: 16px;
+  border-top: 1px solid var(--line-strong);
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+/* ---------- 모달: 걱정 3개(objections) ---------- */
+.modal-objections {
+  width: 100%;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-strong);
+}
+.modal-objections h3 {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.modal-objections__lead {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.objection-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.objection {
+  padding: 13px 14px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ochre);
+}
+.objection__meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.objection__no {
+  font-family: var(--font-latin);
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--ochre);
+}
+.objection__topic {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--ochre);
+}
+.objection__worry {
+  margin-top: 5px;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.objection__check {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+.objection__check-label {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  background: var(--sage-soft);
+  color: var(--sage-deep);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- 모달: 링크 오픈 전 확인 체크리스트 ---------- */
+.modal-checklist {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--bg-soft);
+  border: 1px dashed var(--line-strong);
+}
+.modal-checklist__title {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--sage-deep);
+}
+.modal-checklist__list { margin-top: 6px; }
+.modal-checklist__list li {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.modal-checklist__list li + li { margin-top: 4px; }
+.modal-checklist__no {
+  flex: none;
+  font-family: var(--font-latin);
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--sage-deep);
+}
+
+/* ---------- 모달: 비교 바로가기 ---------- */
+.modal-compare {
+  width: 100%;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-strong);
+}
+.modal-compare h3 {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.modal-compare__grid { display: grid; gap: 8px; margin-top: 12px; }
+.compare-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--surface);
+  text-align: left;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease,
+    transform var(--dur-press) var(--ease-out);
+}
+.compare-card:hover { border-color: var(--sage-deep); background: var(--white); }
+.compare-card:active { transform: scale(0.99); }
+.compare-card__label { grid-column: 1; font-size: 11px; letter-spacing: 0.06em; color: var(--sage); }
+.compare-card__name {
+  grid-column: 1;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.compare-card__note { grid-column: 1; font-size: 12px; line-height: 1.65; color: var(--muted); }
+.compare-card__arrow { grid-column: 2; grid-row: 1 / span 3; align-self: center; font-size: 13px; color: var(--sage-deep); }
+
 /* ---------- Material & Care Matrix (dark editorial) ---------- */
 .matrix {
   position: relative;
@@ -1929,6 +2193,7 @@ a.btn-partner--gmarket:focus-visible {
   .section-head__row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .section-desc { justify-self: start; }
 
+  .precheck-grid { grid-template-columns: minmax(0, 1fr); }
   .matrix__table-wrap { display: none; }
   .matrix__cards {
     display: grid;
@@ -1978,6 +2243,8 @@ a.btn-partner--gmarket:focus-visible {
   .pick-card { padding: 18px 16px 16px; }
   .pick-options,
   .fit-grid { grid-template-columns: minmax(0, 1fr); }
+  .precheck-card { padding: 18px 16px 16px; }
+  .objection { padding: 12px 12px 11px; }
   .matrix__cards { grid-template-columns: minmax(0, 1fr); }
   .matrix-card__row { grid-template-columns: 76px minmax(0, 1fr); gap: 8px; }
 }
