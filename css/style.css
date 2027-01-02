@@ -1839,6 +1839,9 @@ a.btn-partner--gmarket:focus-visible {
   margin-top: 22px;
   padding-top: 18px;
   border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 18px;
+  margin-bottom: 20px;
 }
 .modal-partners h3 {
   font-family: var(--font-serif);
@@ -1938,7 +1941,8 @@ a.btn-partner--gmarket:focus-visible {
   .disclosure__body { grid-template-columns: minmax(0, 1fr); }
 
   .modal__content { grid-template-columns: minmax(0, 1fr); }
-  .modal-visual { padding-top: 70px; }
+  /* 좁은 화면에서는 결론과 구매 버튼을 도판보다 먼저 보여 준다 */
+  .modal-info { order: -1; }
   .plate--modal { aspect-ratio: 16 / 10; }
   .modal__dialog { max-height: 94vh; }
 }
@@ -1985,7 +1989,7 @@ a.btn-partner--gmarket:focus-visible {
   .modal { padding: 8px; }
   .modal__close { top: 10px; right: 10px; }
   .modal-info { padding: 22px 18px 26px; }
-  .modal-visual { padding: 62px 14px 16px; }
+  .modal-visual { padding: 16px 14px; }
 }
 
 /* ---------- Reduced motion: 움직임은 줄이고, 내용은 그대로 보여 준다 ---------- */

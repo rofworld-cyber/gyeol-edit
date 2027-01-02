@@ -542,7 +542,8 @@
       if (state.sort === 'name') {
         return String(a.name).localeCompare(String(b.name), 'ko');
       }
-      return (a.order || 0) - (b.order || 0);
+      /* 살 수 있는 상품을 먼저, 그 안에서는 편집 순서대로 */
+      return (isReady(b) - isReady(a)) || (a.order || 0) - (b.order || 0);
     });
     return products;
   }
@@ -672,10 +673,6 @@
           listBlock('이런 분께', product.forWhom, 'yes') +
           listBlock('건너뛸 분', product.skipIf, 'skip') +
         '</div>' +
-        '<p class="modal-summary">' + escapeHtml(product.summary) + '</p>' +
-        '<div class="modal-story">' + storyHtml + '</div>' +
-        (tagsHtml ? '<div class="modal-tags">' + tagsHtml + '</div>' : '') +
-        '<dl class="modal-specs">' + specsHtml + '</dl>' +
         '<div class="modal-partners">' +
           '<h3>제휴 가격 비교</h3>' +
           '<p class="modal-partners__lead">' + (isReady(product)
@@ -687,6 +684,10 @@
           '<p class="modal-partners__note">' + escapeHtml(PRICE_NOTICE) + '</p>' +
           '<p class="modal-partners__disclosure">' + escapeHtml((state.data.brand && state.data.brand.disclosure) || '') + '</p>' +
         '</div>' +
+        '<p class="modal-summary">' + escapeHtml(product.summary) + '</p>' +
+        '<div class="modal-story">' + storyHtml + '</div>' +
+        (tagsHtml ? '<div class="modal-tags">' + tagsHtml + '</div>' : '') +
+        '<dl class="modal-specs">' + specsHtml + '</dl>' +
       '</div>'
     );
   }
@@ -883,6 +884,11 @@
     document.addEventListener('keydown', trapFocus);
   }
 
+  /* 블로그·인스타그램에서 상품으로 바로 들어오는 주소: #상품ID */
+  function openFromHash() {
+    openModal(location.hash.slice(1));
+  }
+
   /* ---------- Boot ---------- */
   function boot(data) {
     if (!data) return;
@@ -896,6 +902,8 @@
     renderFaq();
     renderLinkStatus();
     observeReveals(document);
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
   }
 
   function start() {
